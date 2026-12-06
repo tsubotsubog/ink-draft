@@ -3021,6 +3021,65 @@
       pointer-events: auto
     }
 
+    /* 運営パスワード */
+    body.locked>header,
+    body.locked>main,
+    body.locked>footer,
+    body.locked .reh-ribbon {
+      filter: blur(6px);
+      pointer-events: none;
+      user-select: none
+    }
+
+    .oplock {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: color-mix(in srgb, var(--bg) 80%, transparent)
+    }
+
+    .oplock-card {
+      width: min(420px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 26px 24px;
+      box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .35);
+      display: grid;
+      gap: 10px
+    }
+
+    .oplock-card h2 {
+      margin: 0;
+      font-size: 26px
+    }
+
+    .oplock-card .eyebrow {
+      margin: 0
+    }
+
+    .oplock-card input {
+      font: inherit;
+      font-size: 16px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--bg)
+    }
+
+    .oplock-card .bad {
+      min-height: 1.4em;
+      margin: 0;
+      font-size: 13px
+    }
+
+    .oplock-card .more {
+      justify-self: end
+    }
+
     /* リーダー画面 */
     body.leader .tabs,
     body.leader .head-actions,
@@ -4077,6 +4136,7 @@
       <div class="seg">
         <div class="seg" role="group" aria-label="選手の入力元">${segBtns("src", ["sheet", "manual"], S.source, v => v === "sheet" ? "スプレッドシート" : "手入力")}</div>
         ${S.source === "sheet" ? '<button class="more sm" id="reload">再読み込み</button>' : ""}
+        ${players.length ? '<button class="more sm" id="rosterPng">一覧を画像で保存</button>' : ""}
       </div>
     </div>
     ${S.source === "sheet" ? `<p class="status ${stCls}"><span class="dot"></span>${esc(st.msg)}</p>` : ""}
@@ -4107,6 +4167,7 @@
 
       document.querySelectorAll("[data-src]").forEach(b => b.onclick = () => { S.source = b.dataset.src; save(); render() });
       if ($("reload")) $("reload").onclick = loadRoster;
+      if ($("rosterPng")) $("rosterPng").onclick = e => saveRosterPNG(e.currentTarget);
       if ($("manual")) $("manual").oninput = e => { S.manualText = e.target.value; save(); const f = document.querySelector("#facts .n"); if (f) f.textContent = manualPlayers().length };
       document.querySelectorAll("[data-tcount]").forEach(b => b.onclick = () => { S.teamCount = +b.dataset.tcount; save(); render() });
       document.querySelectorAll("[data-tsize]").forEach(b => b.onclick = () => { S.teamSize = +b.dataset.tsize; save(); render() });
@@ -4211,7 +4272,7 @@
       ${teamPts([t.captain, ...mem])}<ol>${rows}</ol></div>`;
       }).join("");
 
-      const resultBlock = done ? `
+      const resultBlock = done && !AUD ? `
     <section class="panel" style="margin-top:24px">
       <div class="panel-head">
         <h2>結果を保存・コピー</h2>
@@ -4389,6 +4450,113 @@
       g.fillStyle = FG3; g.font = `700 15px ${PNG_FONT}`; g.textAlign = "right";
       g.fillText(".inkドラフト甲子園", W - PAD, H - FOOT / 2);
       return cv;
+    }
+
+
+    /* ---------- 準備：出場選手の一覧を1枚の画像にする ---------- */
+    function wrapLines(g, text, w, max) {
+      const out = []; let line = "";
+      for (const ch of [...String(text || "").replace(/\s+/g, " ")]) {
+        if (g.measureText(line + ch).width > w && line) { out.push(line); line = ch; if (out.length === max) break }
+        else line += ch;
+      }
+      if (out.length < max && line) out.push(line);
+      if (out.length === max && [...out.join("")].length < [...String(text || "").replace(/\s+/g, " ")].length) out[max - 1] = fitText(g, out[max - 1] + "…", w);
+      return out;
+    }
+    async function rosterPNG(players, caps) {
+      const cs = getComputedStyle(document.documentElement), v = k => cs.getPropertyValue(k).trim();
+      const BG = v("--bg") || "#f6f2e8", CARD = v("--surface") || "#fffdf7", LINE = v("--line") || "#d9cfbb", S2 = v("--surface-2") || "#eee7d8",
+        FG = v("--fg") || "#141210", FG2 = v("--fg-2") || "#4a453d", FG3 = v("--fg-3") || "#8a8174", ACC = v("--accent") || "#d1201b", SUMI = v("--sumi") || FG, KIN = v("--kin") || "#c9a227";
+      const W = 1600, PAD = 28, HEAD = 96, LAB = 42, ROW = 104, FOOT = 46;
+      const H = PAD + HEAD + LAB + ROW * players.length + 18 + FOOT;
+      const scale = 2, cv = document.createElement("canvas");
+      cv.width = W * scale; cv.height = H * scale;
+      const g = cv.getContext("2d"); g.scale(scale, scale); g.textBaseline = "middle";
+      const imgs = {}, want = new Set();
+      players.forEach(p => { if (safeSrc(p.icon)) want.add(safeSrc(p.icon)); (p.weapons || []).forEach(n => { const w = weaponOf(n); if (w.known) [w.img, w.subImg, w.spImg].forEach(s => s && want.add(s)) }) });
+      PT_RULES.forEach(r => want.add(r.img));
+      await Promise.all([...want].map(async s => imgs[s] = await loadImg(s)));
+
+      g.fillStyle = BG; g.fillRect(0, 0, W, H);
+      const cx = PAD, cw = W - PAD * 2, top = PAD, cardH = HEAD + LAB + ROW * players.length + 18;
+      g.save(); rr(g, cx, top, cw, cardH, 16); g.fillStyle = CARD; g.fill(); g.strokeStyle = LINE; g.lineWidth = 1.5; g.stroke(); g.clip();
+      // 見出し：墨の帯＋金の線
+      g.fillStyle = SUMI; g.fillRect(cx, top, cw, HEAD);
+      g.fillStyle = KIN; g.fillRect(cx, top + HEAD - 4, cw, 4);
+      g.fillStyle = "#fff"; g.textAlign = "left"; g.font = `900 36px ${PNG_FONT}`;
+      g.fillText("出場選手一覧", cx + 28, top + HEAD / 2);
+      g.font = `800 18px ${PNG_FONT}`; g.textAlign = "right"; g.globalAlpha = .85;
+      g.fillText(`${players.length}人が出場`, cx + cw - 28, top + HEAD / 2); g.globalAlpha = 1;
+      // 列
+      const colNo = cx + 36, colAv = cx + 100, colName = cx + 148, colWeap = cx + 400, colPts = cx + 756, colPR = cx + 1130, prW = cw - (colPR - cx) - 26;
+      g.fillStyle = ACC; g.font = `800 15px ${PNG_FONT}`; g.textAlign = "left";
+      const ly = top + HEAD + LAB / 2 + 2;
+      g.textAlign = "center"; g.fillText("No.", colNo, ly); g.textAlign = "left";
+      g.fillText("選手", colName, ly); g.fillText("使用武器", colWeap, ly); g.fillText("勝利ボーナス点", colPts, ly); g.fillText("自己PR", colPR, ly);
+
+      players.forEach((p, k) => {
+        const y = top + HEAD + LAB + ROW * k, my = y + ROW / 2, cap = caps.has(p.name);
+        if (cap) { g.fillStyle = "rgba(209,32,27,.06)"; g.fillRect(cx, y, cw, ROW); g.fillStyle = ACC; g.fillRect(cx, y, 5, ROW) }
+        if (k > 0) { g.strokeStyle = LINE; g.setLineDash([5, 5]); g.lineWidth = 1; g.beginPath(); g.moveTo(cx + 18, y); g.lineTo(cx + cw - 18, y); g.stroke(); g.setLineDash([]) }
+        g.fillStyle = FG3; g.font = `800 16px ${PNG_FONT}`; g.textAlign = "center"; g.fillText(String(k + 1), colNo, my + 1);
+        const ar = 28, icon = imgs[safeSrc(p.icon)];
+        g.save(); g.beginPath(); g.arc(colAv, my, ar, 0, Math.PI * 2); g.closePath();
+        g.fillStyle = S2; g.fill(); g.strokeStyle = LINE; g.lineWidth = 2; g.stroke(); g.clip();
+        if (icon) { const s = Math.max(ar * 2 / icon.width, ar * 2 / icon.height); g.drawImage(icon, colAv - icon.width * s / 2, my - icon.height * s / 2, icon.width * s, icon.height * s) }
+        else { g.fillStyle = FG; g.font = `900 22px ${PNG_FONT}`; g.textAlign = "center"; g.fillText([...p.name][0] || "?", colAv, my + 1) }
+        g.restore();
+        g.textAlign = "left";
+        if (cap) { g.fillStyle = ACC; g.font = `900 13px ${PNG_FONT}`; g.fillText("CAPTAIN", colName, my - 17) }
+        g.fillStyle = FG; g.font = `900 24px ${PNG_FONT}`; g.fillText(fitText(g, p.name, colWeap - colName - 20), colName, cap ? my + 8 : my + 1);
+        (p.weapons || []).slice(0, 3).forEach((n, j) => {
+          const w = weaponOf(n), bx = colWeap + j * 112;
+          if (!w.known) { g.fillStyle = FG3; g.font = `700 13px ${PNG_FONT}`; g.textAlign = "left"; g.fillText(fitText(g, n, 104), bx, my); return }
+          const wi = imgs[w.img]; if (wi) g.drawImage(wi, bx + 22, y + 10, 56, 56);
+          [w.subImg, w.spImg].forEach((s, q) => {
+            const kx = bx + 20 + q * 32, ky = y + 68;
+            rr(g, kx, ky, 28, 28, 6); g.fillStyle = SUMI; g.fill();
+            const ki = imgs[s]; if (ki) g.drawImage(ki, kx + 2, ky + 2, 24, 24);
+          });
+        });
+        if (hasPts(p)) {
+          let x = colPts, sum = 0;
+          PT_RULES.forEach(r => {
+            const val = p.pts[r.k], s = val == null ? "-" : String(val); sum += Number(val) || 0;
+            g.font = `900 22px ${PNG_FONT}`; const pw = 40 + g.measureText(s).width + 14;
+            rr(g, x, my - 20, pw, 40, 20); g.fillStyle = CARD; g.fill(); g.strokeStyle = LINE; g.lineWidth = 1.5; g.stroke();
+            const im = imgs[r.img]; if (im) g.drawImage(im, x + 5, my - 15, 30, 30);
+            g.fillStyle = FG; g.textAlign = "left"; g.fillText(s, x + 38, my + 1);
+            x += pw + 8;
+          });
+          g.fillStyle = ACC; g.font = `900 17px ${PNG_FONT}`; g.fillText(`合計${sum}点`, x + 4, my + 1);
+        }
+        if (p.pr) {
+          g.fillStyle = FG2; g.font = `600 16px ${PNG_FONT}`; g.textAlign = "left";
+          const lines = wrapLines(g, p.pr, prW, 3), lh = 23;
+          lines.forEach((l, i) => g.fillText(l, colPR, my + (i - (lines.length - 1) / 2) * lh + 1));
+        }
+      });
+      g.restore();
+      g.fillStyle = FG3; g.font = `700 15px ${PNG_FONT}`; g.textAlign = "right";
+      g.fillText(".inkドラフト甲子園", W - PAD, H - FOOT / 2);
+      return cv;
+    }
+    async function saveRosterPNG(btn) {
+      const players = currentPlayers(); if (!players.length) return;
+      const caps = new Set(S.setupTeams.map(t => t.captain.trim()).filter(Boolean));
+      const label = btn.textContent; btn.disabled = true; btn.textContent = "作成中…";
+      try {
+        const cv = await rosterPNG(players, caps);
+        const blob = await new Promise(res => cv.toBlob(res, "image/png"));
+        if (!blob) throw new Error("画像を作れませんでした");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = "出場選手一覧.png";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      } catch (e) {
+        alertBox("画像を保存できませんでした。選手アイコンを画像のURLで入れている場合は、セル内画像に入れ直すと保存できます。");
+      } finally { btn.disabled = false; btn.textContent = label }
     }
 
     async function saveTeamPNG(ti, btn) {
@@ -4711,7 +4879,7 @@
       <h3 style="background:${c.bg};color:${c.fg}">${esc(t.name)}<small>${mem.length + 1}/${S.teamSize}</small></h3>${teamPts([t.captain, ...mem.map(pk => S.pool.find(x => x.id === pk.player))])}<ol>${rows}</ol></div>`;
       }).join("");
 
-      const resultBlock = done ? `<section class="panel" style="margin-top:24px"><div class="panel-head"><h2>結果を保存・コピー</h2>
+      const resultBlock = done && !AUD ? `<section class="panel" style="margin-top:24px"><div class="panel-head"><h2>結果を保存・コピー</h2>
       ${AUD ? "" : `<div class="seg"><span class="toast" id="toast">${toastMsg}</span>${sheetBtnHTML()}<button class="more sm primary" id="pngAll">全チームの画像を保存</button><button class="more sm" id="copy">テキストをコピー</button></div>`}</div>
       <details class="rtext"><summary>テキストで見る</summary><pre class="result" id="resultText">${esc(resultText())}</pre></details></section>` : "";
 
@@ -5160,7 +5328,7 @@
     let rmInflight = 0, rmTimer = 0, rmPolling = false, rmOpen = null;
     const rmView = { ok: false, err: "", at: 0 };
     async function rmCall(action, extra) {
-      const q = new URLSearchParams({ action, ses: S.rm.sid, ...extra });  // c・sid は Apps Script の予約語
+      const q = new URLSearchParams({ action, ses: S.rm.sid, pw: opPw(), ...extra });  // c・sid は Apps Script の予約語
       const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 20000);
       try {
         const res = await fetch(API_URL + (API_URL.includes("?") ? "&" : "?") + q.toString(), { signal: ctl.signal, cache: "no-store" });
@@ -5199,6 +5367,13 @@
           S.rm.ready = true; S.rm.sent = null; save();
           await syncPost({ action: "timer_set", left: null }).catch(() => { }); timerPush();
         }
+        if (S.stage === "done") {
+          if (!S.rm.ended) {
+            await rmCall("end", { data: JSON.stringify({ members: S.teams.map((t, i) => [t.captain, ...membersOf(i)].map(p => ({ id: p.id, name: p.name }))) }) });
+            S.rm.ended = true; save();
+          }
+          rmView.ok = true; rmView.err = ""; rmView.at = Date.now(); rmPaint(); return;
+        }
         const d = rmDesired();
         let st;
         if (!S.rm.sent || S.rm.sent.rid !== d.rid || S.rm.sent.open !== d.open) {
@@ -5212,8 +5387,9 @@
         else rmPaint();
       } catch (e) {
         rmView.ok = false;
-        rmView.err = e.name === "AbortError" ? "スプレッドシートからの応答がありません。" : e.code === "nosession" ? e.message : /fetch|network|load failed/i.test(e.message) ? "受付と通信できませんでした。スプレッドシートのメニュー「ドラフト」→「リーダー指名の受付をリセットする」を一度実行して、表示される承認を許可してください。" : "受付と通信できませんでした（" + e.message + "）。";
+        rmView.err = e.code === "auth" ? "運営パスワードが違います。" : e.name === "AbortError" ? "スプレッドシートからの応答がありません。" : e.code === "nosession" ? e.message : /fetch|network|load failed/i.test(e.message) ? "受付と通信できませんでした。スプレッドシートのメニュー「ドラフト」→「リーダー指名の受付をリセットする」を一度実行して、表示される承認を許可してください。" : "受付と通信できませんでした（" + e.message + "）。";
         if (e.code === "nosession" && S.rm) { S.rm.lost = true; save(); render() }
+        if (e.code === "auth") opLock("運営パスワードが違います。もう一度入れてください。");
         rmPaint();
       } finally { rmPolling = false }
     }
@@ -5253,6 +5429,7 @@
       if (rmView.err) return `<span class="rm-err">${esc(rmView.err)}</span>`;
       if (!rmView.at) return "受付に接続しています…";
       const t = new Date(rmView.at).toLocaleTimeString("ja-JP");
+      if (S.stage === "done") return S.rm && S.rm.ended ? `ドラフト終了：リーダーの画面は「終了しました」の表示になり、指名できなくなりました` : "ドラフト終了をリーダーの画面に伝えています…";
       return S.stage === "nominate" ? `受付中 ・ ${t} に確認` : `受付は締め切り中 ・ ${t} に確認`;
     }
     function rmPaint() { const el = $("rmStatus"); if (el) { el.innerHTML = rmStatusText(); el.classList.toggle("bad", !!rmView.err) } }
@@ -5304,7 +5481,8 @@
         const r = await lvCall({ action: "leader", t: LEADER, known: L.rid || "" });
         L.err = "";
         if (r.players) { L.players = r.players; L.members = r.memberPlayers || []; L.rid = r.round ? r.round.rid : null; if (!lvPlayer(L.sel)) L.sel = null }
-        if (r.ok && !r.round) { L.players = []; L.members = []; L.rid = null; L.sel = null }
+        if (r.ok && !r.round) { L.players = []; L.members = r.ended ? (r.memberPlayers || L.members) : []; L.rid = null; L.sel = null }
+        if (r.ended && !L.slow) { L.slow = true; clearInterval(L.iv); L.iv = setInterval(() => { if (!document.hidden) lvLoad() }, 60000) }
         L.st = r;
         if (r.ok && r.round && r.round.open && r.round.mine) syncPost({ action: "timer" }).then(x => { const t = x.timer; L.tm = t && t.rid === r.round.rid ? { rid: t.rid, end: Date.now() + t.left, left: t.left, stopped: t.stopped } : null; lvTick() }).catch(() => { });
         else L.tm = null;
@@ -5354,6 +5532,7 @@
       let kind = "wait", title = "読み込み中…", text = "";
       if (L.err) { kind = "bad"; title = "通信できませんでした"; text = L.err }
       else if (st && !st.ok) { title = st.msg; text = "" }
+      else if (st && st.ended) { title = "ドラフトは終了しました"; text = "ご協力ありがとうございました。チームのメンバーは下のとおりです。この画面は閉じて大丈夫です。" }
       else if (st && !r) { title = "受付開始をお待ちください"; text = "運営が指名の受付を始めると、ここに選手が表示されます。この画面は開いたままで大丈夫です。" }
       else if (r && !r.mine) { title = r.label; text = "このチームは今回の指名はありません（メンバーがそろったか、指名が決まっています）。" }
       else if (r && !r.open) { title = r.label + " ・ 受付終了"; text = "指名を締め切りました。発表をお待ちください。" }
@@ -5432,7 +5611,7 @@
       });
       if (!API_URL) { L.st = { ok: false, msg: "このツールにスプレッドシートのURLが設定されていません。" }; lvRender(); return }
       lvRender(); lvLoad();
-      setInterval(() => { if (!L.busy && !document.hidden) lvLoad() }, 4000);
+      L.iv = setInterval(() => { if (!L.busy && !document.hidden && !L.slow) lvLoad() }, 4000);
       document.addEventListener("visibilitychange", () => { if (!document.hidden) lvLoad() });
     }
 
@@ -5449,9 +5628,9 @@
     async function syncPost(body) {
       const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 30000);
       try {
-        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(body), signal: ctl.signal, cache: "no-store" });
+        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(LEADER ? body : { ...body, pw: opPw() }), signal: ctl.signal, cache: "no-store" });
         let r; try { r = await res.json() } catch (e) { const er = new Error("Sync.gs が見つからないか、まだデプロイされていません"); er.code = "nosync"; throw er }
-        if (!r.ok) { const er = new Error(r.msg || r.error || "エラー"); er.code = r.error; er.body = r; throw er }
+        if (!r.ok) { const er = new Error(r.msg || r.error || "エラー"); er.code = r.error; er.body = r; if (r.error === "auth" && !LEADER) opLock("運営パスワードが違います。もう一度入れてください。"); throw er }
         return r;
       } catch (e) {
         if (e.name === "AbortError") { const er = new Error("スプレッドシートからの応答がありません"); er.code = "timeout"; throw er }
@@ -5520,6 +5699,62 @@
       alertBox(`控え（${sinceText(f.at)}・${f.summary || ""}）から戻しました。`);
     }
 
+
+    /* ---------- 運営パスワード：リーダー用URLから運営画面を開かれても操作できないように ---------- */
+    const PW_KEY = "splat-draft-pw";
+    function opPw() { try { return localStorage.getItem(PW_KEY) || "" } catch (e) { return "" } }
+    const opAuth = { set: null, checked: false };
+    function opGateNeeded() { return !AUD && !LEADER && !!API_URL && !onAppsScript() }
+    async function opCheck(pw) {
+      const res = await fetch(API_URL + (API_URL.includes("?") ? "&" : "?") + new URLSearchParams({ action: "auth", pw }).toString(), { cache: "no-store" });
+      return res.json();
+    }
+    function opLock(msg) {
+      if (!opGateNeeded()) return;
+      document.body.classList.add("locked");
+      let box = $("opLock");
+      if (!box) {
+        document.body.insertAdjacentHTML("beforeend", `<div class="oplock" id="opLock" role="dialog" aria-modal="true" aria-labelledby="opLockT">
+      <form class="oplock-card" id="opLockF"><p class="eyebrow">.inkドラフト甲子園</p><h2 id="opLockT">運営画面</h2>
+        <p class="hint">運営用のパスワードを入れてください。リーダーの方は、運営から届いた指名用のURLを開いてください。</p>
+        <input type="password" id="opLockPw" autocomplete="current-password" aria-label="運営パスワード" placeholder="運営パスワード">
+        <p class="bad" id="opLockMsg"></p>
+        <button class="more primary" id="opLockGo">入る</button></form></div>`);
+        box = $("opLock");
+        $("opLockF").onsubmit = async e => {
+          e.preventDefault();
+          const pw = $("opLockPw").value.trim(); if (!pw) return;
+          $("opLockGo").disabled = true; $("opLockMsg").textContent = "確認しています…";
+          try {
+            const r = await opCheck(pw);
+            if (!r.ok) { $("opLockMsg").textContent = "パスワードが違います。"; $("opLockGo").disabled = false; return }
+            try { localStorage.setItem(PW_KEY, pw) } catch (er) { }
+            opAuth.set = !!r.set; opUnlock();
+            if (S.rm) { S.rm.lost = false } rmView.err = ""; bkView.err = ""; render();
+          } catch (er) { $("opLockMsg").textContent = "スプレッドシートと通信できませんでした。少し待ってからもう一度お試しください。"; $("opLockGo").disabled = false }
+        };
+      }
+      $("opLockMsg").textContent = msg || "";
+      setTimeout(() => { const i = $("opLockPw"); if (i) i.focus() }, 50);
+    }
+    function opUnlock() { document.body.classList.remove("locked"); const b = $("opLock"); if (b) b.remove() }
+    async function opGate() {
+      if (!opGateNeeded()) return;
+      try {
+        const r = await opCheck(opPw());
+        opAuth.checked = true;
+        if (r.ok) { opAuth.set = !!r.set; if (!opPw() && r.set) opLock(); render(); return }
+        if (r.error === "auth") { opAuth.set = true; opLock(opPw() ? "保存されているパスワードが変わっています。もう一度入れてください。" : "") }
+        else { opAuth.set = null }    /* 古い Code.gs：パスワードの仕組みがまだ無い */
+      } catch (e) { opAuth.checked = true }
+      render();
+    }
+    function opPwRowHTML() {
+      const st = opAuth.set === true ? "設定済みです。この画面はパスワードで守られています。" : opAuth.set === false ? '<span class="bad">まだ設定されていません。</span>リーダー用URLから運営画面を開かれると操作できてしまうので、スプレッドシートのメニュー「ドラフト」→「運営パスワードを設定する」で設定してください。' : opGateNeeded() ? "確認中です（新しい Code.gs が必要です）。" : "スプレッドシートとつながっていないため、使いません。";
+      return `<div class="ops-row"><div><p class="h4">運営パスワード</p><p class="hint">${st}</p></div>
+    <div class="seg">${opAuth.set ? '<button class="more sm" id="opForget">この端末のパスワードを消す</button>' : ""}</div></div>`;
+    }
+
     /* ---------- 運営パネル（準備画面） ---------- */
     let opsOpen = false;
     function opsPanelHTML(fold) {
@@ -5529,6 +5764,7 @@
         <button class="more sm ${bkView.armed ? "armed" : ""}" id="bkRestore">${bkView.armed ? "もう一度押すと、いまの状態を控えで置き換えます" : "この控えに戻す"}</button></div>`;
       return `<${fold ? `details class="panel ops fold" id="opsBox" ${opsOpen ? "open" : ""}` : 'section class="panel ops"'} style="margin-top:24px">
     ${fold ? `<summary><b>本番の運営</b><span class="hint">リハーサル・途中経過の控え・効果音</span></summary>` : '<div class="panel-head"><h2>本番の運営</h2></div>'}
+    ${opPwRowHTML()}
     <div class="ops-row">
       <div><p class="h4">リハーサル</p><p class="hint">${REH ? "いまはリハーサル中です。ここでの操作は本番の記録とは別に保存され、スプレッドシートには書き込みません。" : "本番の記録とは別の場所で、本番と同じ流れを試せます。スプレッドシートへの書き込み・控えの保存はしません。"}</p></div>
       <div class="seg">${REH ? '<button class="more sm" id="rehClear">リハーサルの記録を消す</button><button class="more sm primary" id="rehToggle">本番に戻る</button>' : '<button class="more sm" id="rehToggle">リハーサルを始める</button>'}</div>
@@ -5546,6 +5782,7 @@
     }
     function opsBind() {
       if ($("rehToggle")) $("rehToggle").onclick = () => setRehearsal(!REH);
+      if ($("opForget")) $("opForget").onclick = () => { try { localStorage.removeItem(PW_KEY) } catch (e) { } opLock() };
       if ($("rehClear")) $("rehClear").onclick = e => {
         if (!e.currentTarget.classList.contains("armed")) { e.currentTarget.classList.add("armed"); e.currentTarget.textContent = "もう一度押すと消します"; return }
         try { localStorage.removeItem(KEY) } catch (er) { } location.reload();
@@ -5769,6 +6006,7 @@
       setInterval(pull, 300);
     }
     rehBoot();
+    opGate();
     if (LEADER) leaderBoot();
     else { render(); loadRoster(); rmStart() }
   </script>
