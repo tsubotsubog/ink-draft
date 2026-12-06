@@ -1,10 +1,40 @@
 <!doctype html>
-<html lang="ja">
+<html>
 
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta charset=utf8>
+  <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <style>
+    :root {
+      color-scheme: light;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px)
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px)
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font: 14px -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #fff;
+      color: #000
+    }
+
+    img {
+      max-width: 100%
+    }
+
+    [hidden]:not([hidden=until-found i]) {
+      display: none !important
+    }
+  </style>
+</head>
+
+<body>
   <title>.inkドラフト甲子園</title>
   <meta name="claude:viewport-fit-sides" content="cover">
   <meta name="theme-color" content="#f6f2e8">
@@ -2776,6 +2806,221 @@
       display: none
     }
 
+    /* 本番の運営（リハーサル・控え・効果音） */
+    .ops .ops-row {
+      display: flex;
+      gap: 16px 24px;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      padding: 4px 0 14px;
+      border-bottom: 1px dashed var(--line)
+    }
+
+    .ops .ops-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0
+    }
+
+    .ops .ops-row>div:first-child {
+      flex: 1 1 360px;
+      min-width: 0
+    }
+
+    .ops .hint {
+      margin: 6px 0 0
+    }
+
+    .ops .bad,
+    .bad {
+      color: var(--accent);
+      font-weight: 700
+    }
+
+    .bk-found {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 13.5px;
+      background: var(--surface-2);
+      border-radius: 8px;
+      padding: 8px 12px
+    }
+
+    .reh-ribbon {
+      position: fixed;
+      left: 50%;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #e9a400;
+      color: #141210;
+      border-radius: 999px;
+      padding: 8px 10px 8px 18px;
+      box-shadow: 0 8px 24px -8px rgba(0, 0, 0, .45);
+      font-size: 13px;
+      white-space: nowrap
+    }
+
+    .reh-ribbon b {
+      font-size: 14px;
+      letter-spacing: .08em
+    }
+
+    .reh-ribbon .more {
+      background: #141210;
+      color: #fff;
+      border-color: #141210
+    }
+
+    body.reh .site-head {
+      box-shadow: 0 2px 0 #e9a400, 0 5px 0 var(--sumi)
+    }
+
+    body.reh.lv-bar-on .reh-ribbon {
+      bottom: 96px
+    }
+
+    @media (max-width: 640px) {
+      .reh-ribbon span {
+        display: none
+      }
+    }
+
+    .ops.fold {
+      display: block
+    }
+
+    .ops.fold summary {
+      cursor: pointer;
+      display: flex;
+      gap: 12px;
+      align-items: baseline;
+      flex-wrap: wrap
+    }
+
+    .ops.fold summary b {
+      font-size: 15px
+    }
+
+    .ops.fold[open] summary {
+      margin-bottom: 14px
+    }
+
+    /* 指名の制限時間 */
+    .tmr {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 16px
+    }
+
+    .tmr .lab {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--fg-3);
+      letter-spacing: .06em
+    }
+
+    .tmr b {
+      font-family: var(--f-num);
+      font-size: 30px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      min-width: 3.2em
+    }
+
+    .tmr .tbar {
+      flex: 1 1 160px;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      overflow: hidden
+    }
+
+    .tmr .tbar i {
+      display: block;
+      height: 100%;
+      width: 100%;
+      background: var(--fg);
+      border-radius: inherit;
+      transition: width .2s linear
+    }
+
+    .tmr.warn b,
+    .tmr.over b {
+      color: var(--accent)
+    }
+
+    .tmr.warn .tbar i {
+      background: var(--accent)
+    }
+
+    .tmr.warn {
+      animation: tmrPulse 1s ease-in-out infinite
+    }
+
+    .tmr.over {
+      border-color: var(--accent);
+      box-shadow: inset 5px 0 0 var(--accent)
+    }
+
+    .tmr.paused b {
+      opacity: .55
+    }
+
+    @keyframes tmrPulse {
+      50% {
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent)
+      }
+    }
+
+    .lv-tmr {
+      display: block;
+      margin-top: 4px;
+      font-size: 24px;
+      font-family: var(--f-num);
+      font-variant-numeric: tabular-nums;
+      color: var(--fg)
+    }
+
+    .lv-tmr:empty {
+      display: none
+    }
+
+    .lv-tmr.warn {
+      color: var(--accent)
+    }
+
+    /* 効果音を有効にするボタン（観客用画面） */
+    .sfx-gate {
+      position: fixed;
+      right: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      z-index: 50;
+      font: inherit;
+      font-weight: 800;
+      font-size: 14px;
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      cursor: pointer;
+      box-shadow: 0 8px 24px -8px rgba(0, 0, 0, .5);
+      pointer-events: auto
+    }
+
     /* リーダー画面 */
     body.leader .tabs,
     body.leader .head-actions,
@@ -3199,10 +3444,8 @@
       align-items: center;
       gap: 8px;
       min-width: 0;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: linear-gradient(100deg, var(--tc), color-mix(in srgb, var(--tc) 70%, #000));
-      color: var(--tf)
+      padding: 8px 0;
+      color: var(--fg)
     }
 
     .rname b {
@@ -3214,8 +3457,12 @@
     }
 
     .rname .cap {
-      background: var(--surface);
-      color: var(--accent)
+      background: var(--accent);
+      color: var(--accent-ink)
+    }
+
+    .rname .rtag {
+      background: var(--surface-2)
     }
 
     .rtag {
@@ -3517,28 +3764,6 @@
       box-shadow: 0 -2px 0 var(--kin), 0 -5px 0 var(--sumi)
     }
   </style>
-  <style>
-    :root {
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px)
-    }
-
-    body {
-      margin: 0
-    }
-
-    img {
-      max-width: 100%
-    }
-
-    [hidden] {
-      display: none !important
-    }
-  </style>
-</head>
-
-<body>
-
 
   <header class="site-head">
     <div class="wrap">
@@ -3599,7 +3824,9 @@
       { n: "ターコイズ", bg: "#22C3D6", fg: "#03222A" }, { n: "レッド", bg: "#E5443A", fg: "#FFFFFF" }
     ];
     const LETTERS = "ABCDEFGH";
-    const KEY = "splat-draft-v2";
+    const REH_FLAG = "splat-draft-reh";
+    const REH = (() => { try { return localStorage.getItem(REH_FLAG) === "1" } catch (e) { return false } })();
+    const KEY = REH ? "splat-draft-v2-reh" : "splat-draft-v2";
     const ROSTER_KEY = "splat-draft-roster";
     /* 観客用画面（配信用）：URL の末尾が #audience のとき。操作はできず、運営用画面の状態を表示するだけ */
     const AUD = location.hash === "#audience";
@@ -3636,7 +3863,7 @@
     let resetArmed = false, lastPick = null, toastMsg = "", openPR = new Set();
 
     function load() { try { const v = localStorage.getItem(KEY); return v ? JSON.parse(v) : null } catch (e) { return null } }
-    function save() { if (AUD || LEADER) return; try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { } }
+    function save() { if (AUD || LEADER) return; try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { } if (typeof backupMark === "function") backupMark() }
     const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const $ = id => document.getElementById(id);
     const safeSrc = u => /^(data:image\/|https:\/\/)/.test(u || "") ? u : "";
@@ -3862,6 +4089,7 @@
       <div class="seg" role="group" aria-label="チーム数"><span class="lab">チーム数</span>${segBtns("tcount", [2, 3, 4, 5, 6, 7, 8], S.teamCount, v => v)}</div>
       <div class="seg" role="group" aria-label="1チームの人数"><span class="lab">人数</span>${segBtns("tsize", [3, 4, 5, 6], S.teamSize, v => v + "人")}</div>
       <div class="seg" role="group" aria-label="指名方式"><span class="lab">方式</span>${segBtns("mode", ["simul", "snake", "linear"], S.mode, v => v === "simul" ? "同時指名（重複は抽選）" : v === "snake" ? "スネーク" : "毎巡同じ順")}</div>
+      ${S.mode === "simul" ? `<div class="seg" role="group" aria-label="指名の制限時間"><span class="lab">指名の制限時間</span>${segBtns("tsec", TIMER_OPTS, S.timerSec || 0, v => v ? (v % 60 ? v + "秒" : v / 60 + "分") : "なし")}</div>` : ""}
       ${S.mode === "simul" ? `<label class="check"><input type="checkbox" id="hide" ${S.hide ? "checked" : ""}>発表まで指名を隠す</label>${remoteUsable() ? `<label class="check"><input type="checkbox" id="remote" ${S.remote ? "checked" : ""}>リーダーが各自の端末で指名する</label>` : ""}` : `<label class="check"><input type="checkbox" id="shuffle" ${S.shuffle ? "checked" : ""}>指名順をくじで決める</label>`}
     </div>
     <p class="hint">${MODE_HINT[S.mode]}${S.mode === "simul" && S.remote && remoteUsable() ? "<br>リーダー指名：ドラフトを始めると、チームごとの指名用URLが表示されます。リーダーはそのURLを自分のスマホやPCで開いて指名し、全チームそろったら運営が発表します。" : ""}</p>
@@ -3874,7 +4102,8 @@
       <p class="error" id="err"></p>
       <button class="more primary" id="start">ドラフト開始</button>
     </div>
-  </section>`;
+  </section>
+  ${opsPanelHTML()}`;
 
       document.querySelectorAll("[data-src]").forEach(b => b.onclick = () => { S.source = b.dataset.src; save(); render() });
       if ($("reload")) $("reload").onclick = loadRoster;
@@ -3892,6 +4121,8 @@
       });
       document.querySelectorAll("[data-sw]").forEach(el => el.onclick = () => { const t = S.setupTeams[+el.dataset.sw]; t.color = (t.color + 1) % COLORS.length; save(); render() });
       $("start").onclick = startDraft;
+      document.querySelectorAll("[data-tsec]").forEach(b => b.onclick = () => { S.timerSec = +b.dataset.tsec; save(); render() });
+      opsBind();
     }
 
     /* キャプテン表示だけを更新（全体を描き直すと、直後の「ドラフト開始」のクリックが消えるため） */
@@ -3984,7 +4215,7 @@
     <section class="panel" style="margin-top:24px">
       <div class="panel-head">
         <h2>結果を保存・コピー</h2>
-        <div class="seg"><span class="toast" id="toast">${toastMsg}</span><button class="more sm primary" id="pngAll">全チームの画像を保存</button><button class="more sm" id="copy">テキストをコピー</button></div>
+        <div class="seg"><span class="toast" id="toast">${toastMsg}</span>${sheetBtnHTML()}<button class="more sm primary" id="pngAll">全チームの画像を保存</button><button class="more sm" id="copy">テキストをコピー</button></div>
       </div>
       <details class="rtext"><summary>テキストで見る</summary><pre class="result" id="resultText">${esc(resultText())}</pre></details>
     </section>` : "";
@@ -4118,17 +4349,15 @@
         g.restore();
         // 名前の帯
         const nw = 340, nh = 60, ny = my - nh / 2;
-        const grad = g.createLinearGradient(colName, 0, colName + nw, 0); grad.addColorStop(0, c.bg); grad.addColorStop(1, shade(c.bg, .72));
-        rr(g, colName, ny, nw, nh, nh / 2); g.fillStyle = grad; g.fill();
-        g.font = `900 26px ${PNG_FONT}`; g.textAlign = "left"; g.fillStyle = c.fg;
+        g.font = `900 26px ${PNG_FONT}`; g.textAlign = "left"; g.fillStyle = FG;
         const tag = cap ? "C" : pk && pk.lottery ? "抽選" : "";
         const name = fitText(g, p.name, nw - 48 - (tag ? 60 : 0));
-        g.fillText(name, colName + 24, my + 1);
+        g.fillText(name, colName, my + 1);
         if (tag) {
-          const tx = colName + 24 + g.measureText(name).width + 12;
+          const tx = colName + g.measureText(name).width + 12;
           g.font = `900 15px ${PNG_FONT}`; const tw = Math.max(30, g.measureText(tag).width + 18);
-          rr(g, tx, my - 15, tw, 30, 15); g.fillStyle = CARD; g.fill();
-          g.fillStyle = cap ? ACC : FG; g.textAlign = "center"; g.fillText(tag, tx + tw / 2, my + 1);
+          rr(g, tx, my - 15, tw, 30, 15); g.fillStyle = cap ? ACC : (v("--surface-2") || "#eee7d8"); g.fill();
+          g.fillStyle = cap ? "#fff" : FG; g.textAlign = "center"; g.fillText(tag, tx + tw / 2, my + 1);
         }
         // 使用武器：武器画像の下にサブ・スペシャル
         (p.weapons || []).slice(0, 3).forEach((n, j) => {
@@ -4186,6 +4415,7 @@
     function bindResultButtons() {
       document.querySelectorAll("[data-png]").forEach(b => b.onclick = () => saveTeamPNG(+b.dataset.png, b));
       if ($("pngAll")) $("pngAll").onclick = e => saveAllPNG(e.currentTarget);
+      if ($("sheetWrite")) $("sheetWrite").onclick = e => sheetWrite(e.currentTarget);
     }
 
     /* ---------- 結果：チームごとに「アイコン・名前・使用武器・点数配分」を並べる ---------- */
@@ -4362,6 +4592,7 @@
     }
 
     function renderSimul() {
+      timerEnsure();
       const n = S.teams.length, total = totalPicks(), avail = available();
       const done = S.stage === "done";
       const pend = done ? [] : pendingTeams();
@@ -4481,10 +4712,10 @@
       }).join("");
 
       const resultBlock = done ? `<section class="panel" style="margin-top:24px"><div class="panel-head"><h2>結果を保存・コピー</h2>
-      ${AUD ? "" : `<div class="seg"><span class="toast" id="toast">${toastMsg}</span><button class="more sm primary" id="pngAll">全チームの画像を保存</button><button class="more sm" id="copy">テキストをコピー</button></div>`}</div>
+      ${AUD ? "" : `<div class="seg"><span class="toast" id="toast">${toastMsg}</span>${sheetBtnHTML()}<button class="more sm primary" id="pngAll">全チームの画像を保存</button><button class="more sm" id="copy">テキストをコピー</button></div>`}</div>
       <details class="rtext"><summary>テキストで見る</summary><pre class="result" id="resultText">${esc(resultText())}</pre></details></section>` : "";
 
-      $("app").innerHTML = done ? `${banner}${resultTeamsHTML()}${resultBlock}` : S.stage === "announce" ? `${banner}${annHtml}${AUD ? "" : rmPanelHTML()}<section class="teams" aria-label="チーム" style="margin-top:24px">${teamsHtml}</section>` : `${banner}${statusRow}${AUD ? "" : rmPanelHTML()}${lotHtml}
+      $("app").innerHTML = done ? `${banner}${resultTeamsHTML()}${resultBlock}` : S.stage === "announce" ? `${banner}${annHtml}${AUD ? "" : rmPanelHTML()}<section class="teams" aria-label="チーム" style="margin-top:24px">${teamsHtml}</section>` : `${banner}${timerHTML()}${statusRow}${AUD ? "" : rmPanelHTML()}${lotHtml}
     <div class="board">
       <section class="panel"><div class="panel-head"><h2>選手プール</h2></div>${poolHtml}
         ${!AUD && S.stage === "nominate" && !done ? '<p class="hint">ほかのチームと同じ選手を指名しても大丈夫です。重なったら抽選になります。</p>' : ""}</section>
@@ -4966,6 +5197,7 @@
         if (!S.rm.ready) {
           await rmCall("session", { data: JSON.stringify({ sid: S.rm.sid, teams: S.teams.map((t, i) => ({ name: t.name, captain: t.captain.name, bg: COLORS[t.color].bg, fg: COLORS[t.color].fg, token: S.rm.tokens[i] })) }) });
           S.rm.ready = true; S.rm.sent = null; save();
+          await syncPost({ action: "timer_set", left: null }).catch(() => { }); timerPush();
         }
         const d = rmDesired();
         let st;
@@ -5074,6 +5306,8 @@
         if (r.players) { L.players = r.players; L.members = r.memberPlayers || []; L.rid = r.round ? r.round.rid : null; if (!lvPlayer(L.sel)) L.sel = null }
         if (r.ok && !r.round) { L.players = []; L.members = []; L.rid = null; L.sel = null }
         L.st = r;
+        if (r.ok && r.round && r.round.open && r.round.mine) syncPost({ action: "timer" }).then(x => { const t = x.timer; L.tm = t && t.rid === r.round.rid ? { rid: t.rid, end: Date.now() + t.left, left: t.left, stopped: t.stopped } : null; lvTick() }).catch(() => { });
+        else L.tm = null;
       } catch (e) {
         L.err = "通信できませんでした。電波のよい場所で、このまま少しお待ちください（自動で再接続します）。";
       }
@@ -5124,7 +5358,7 @@
       else if (r && !r.mine) { title = r.label; text = "このチームは今回の指名はありません（メンバーがそろったか、指名が決まっています）。" }
       else if (r && !r.open) { title = r.label + " ・ 受付終了"; text = "指名を締め切りました。発表をお待ちください。" }
       else if (r) { kind = "open"; title = r.label + "を受付中"; text = st.nom ? "発表前なら、何度でも選び直せます。" : "下の一覧から選手を選んで「この選手を指名する」を押してください。" }
-      lvSet("lvStatus", `<div class="lv-status ${kind}"><span class="dot"></span><div><b>${esc(title)}</b>${text ? `<p>${esc(text)}</p>` : ""}</div></div>`);
+      lvSet("lvStatus", `<div class="lv-status ${kind}"><span class="dot"></span><div><b>${esc(title)}${kind === "open" ? '<span class="lv-tmr" id="lvTmr"></span>' : ""}</b>${text ? `<p>${esc(text)}</p>` : ""}</div></div>`);
 
       /* いまの指名 */
       const cur = st && st.ok && st.nom ? lvPlayer(st.nom) : null;
@@ -5164,7 +5398,15 @@
       if ($("lvClear")) $("lvClear").onclick = () => { L.sel = null; lvRender() };
       if ($("lvCancel")) $("lvCancel").onclick = () => lvSend("");
     }
+    function lvTick() {
+      const el = $("lvTmr"); if (!el) return;
+      const t = L.tm; if (!t) { el.textContent = ""; return }
+      const left = t.stopped ? t.left : t.end - Date.now(), s = Math.max(0, Math.ceil(left / 1000));
+      el.textContent = left <= 0 ? "時間切れ" : `残り ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}${t.stopped ? "（停止中）" : ""}`;
+      el.classList.toggle("warn", left <= 10000);
+    }
     function leaderBoot() {
+      setInterval(lvTick, 200);
       document.body.classList.add("leader");
       document.title = ".inkドラフト甲子園 指名";
       $("headActions").innerHTML = "";
@@ -5194,7 +5436,279 @@
       document.addEventListener("visibilitychange", () => { if (!document.hidden) lvLoad() });
     }
 
+    /* =====================================================================
+     * 本番運営の追加機能
+     *  1. ドラフト結果を「試合結果」シートへ書き込む
+     *  2. 途中経過の控え（スプレッドシートへ自動保存・復元）
+     *  3. リハーサルモード（別の保存先・シートには書き込まない）
+     *  4. 指名の制限時間（オン／オフ）
+     *  6. 効果音（オフ／運営画面で鳴らす／観客用画面で鳴らす）
+     * シートへの書き込みは Sync.gs（doPost）を使う
+     * ===================================================================== */
+    function canSync() { return !!API_URL && !onAppsScript() && !REH && !AUD && !LEADER && rosterState.kind !== "sample" }
+    async function syncPost(body) {
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 30000);
+      try {
+        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(body), signal: ctl.signal, cache: "no-store" });
+        let r; try { r = await res.json() } catch (e) { const er = new Error("Sync.gs が見つからないか、まだデプロイされていません"); er.code = "nosync"; throw er }
+        if (!r.ok) { const er = new Error(r.msg || r.error || "エラー"); er.code = r.error; er.body = r; throw er }
+        return r;
+      } catch (e) {
+        if (e.name === "AbortError") { const er = new Error("スプレッドシートからの応答がありません"); er.code = "timeout"; throw er }
+        if (!e.code && /fetch|network|load failed/i.test(e.message)) { const er = new Error("スプレッドシートと通信できませんでした（Sync.gs の追加とデプロイを確認してください）"); er.code = "net"; throw er }
+        throw e;
+      } finally { clearTimeout(tm) }
+    }
+    function sinceText(t) { if (!t) return ""; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${d.toLocaleTimeString("ja-JP")}` }
+
+    /* ---------- 3. リハーサルモード ---------- */
+    function setRehearsal(on) {
+      try { on ? localStorage.setItem(REH_FLAG, "1") : localStorage.removeItem(REH_FLAG) } catch (e) { }
+      location.reload();
+    }
+    function rehBoot() {
+      if (!REH) return;
+      document.body.classList.add("reh");
+      document.body.insertAdjacentHTML("beforeend", `<div class="reh-ribbon" role="status"><b>リハーサル中</b><span>本番の記録・スプレッドシートには影響しません</span>${AUD || LEADER ? "" : '<button class="more sm" id="rehOff">本番に戻る</button>'}</div>`);
+      if ($("rehOff")) $("rehOff").onclick = () => setRehearsal(false);
+    }
+
+    /* ---------- 2. 途中経過の控え ---------- */
+    let bkDirty = false, bkTimer = 0, bkBusy = false;
+    const bkView = { at: 0, err: "", found: null, armed: false, loading: false };
+    function backupSummary() {
+      if (S.phase !== "draft") return S.view === "stage" ? "ステージ発表" : "準備中";
+      if (S.mode === "simul") return S.stage === "done" ? "ドラフト完了" : `${S.round}巡目（${{ nominate: "指名中", announce: "発表中", lottery: "抽選中" }[S.stage] || ""}）`;
+      return `${S.picks.length}人指名済み`;
+    }
+    function backupMark() {
+      if (!canSync()) return;
+      bkDirty = true; clearTimeout(bkTimer); bkTimer = setTimeout(backupPush, 4000);
+    }
+    async function backupPush(force) {
+      if (!canSync() || bkBusy || (!bkDirty && !force)) return;
+      bkBusy = true; bkDirty = false;
+      try {
+        const snap = { ...S, history: (S.history || []).slice(-8) };
+        const r = await syncPost({ action: "backup_save", data: JSON.stringify(snap), at: Date.now(), summary: backupSummary() });
+        bkView.at = r.at || Date.now(); bkView.err = "";
+      } catch (e) { bkView.err = e.message; bkDirty = true }
+      bkBusy = false; bkPaint();
+      if (bkDirty) { clearTimeout(bkTimer); bkTimer = setTimeout(backupPush, 10000) }
+    }
+    function bkStatusText() {
+      if (REH) return "リハーサル中は控えを保存しません。";
+      if (!canSync()) return "スプレッドシートとつながっていないため、控えは保存されません。";
+      if (bkView.err) return `<span class="bad">控えを保存できませんでした：${esc(bkView.err)}</span>`;
+      return bkView.at ? `最後の控え：${sinceText(bkView.at)}（変更があると数秒後に自動で保存）` : "変更があると、数秒後に自動でスプレッドシートへ控えを保存します。";
+    }
+    function bkPaint() { const el = $("bkStatus"); if (el) el.innerHTML = bkStatusText() }
+    async function backupCheck() {
+      bkView.loading = true; bkView.found = null; bkView.armed = false; render();
+      try { const r = await syncPost({ action: "backup_load" }); bkView.found = r.backup || { none: true } }
+      catch (e) { bkView.found = { err: e.message } }
+      bkView.loading = false; render();
+    }
+    function backupRestore() {
+      const f = bkView.found; if (!f || !f.data) return;
+      if (!bkView.armed) { bkView.armed = true; render(); return }
+      let v; try { v = JSON.parse(f.data) } catch (e) { bkView.found = { err: "控えを読み取れませんでした" }; render(); return }
+      S = v;
+      if (S.rm) { S.rm.sent = null; S.rm.lost = false }
+      bkView.found = null; bkView.armed = false;
+      save(); render(); window.scrollTo({ top: 0 });
+      alertBox(`控え（${sinceText(f.at)}・${f.summary || ""}）から戻しました。`);
+    }
+
+    /* ---------- 運営パネル（準備画面） ---------- */
+    let opsOpen = false;
+    function opsPanelHTML(fold) {
+      const f = bkView.found;
+      const found = !f ? "" : f.err ? `<p class="bad">${esc(f.err)}</p>` : f.none ? `<p class="hint">スプレッドシートに控えはまだありません。</p>`
+        : `<div class="bk-found"><span>控え：<b>${esc(sinceText(f.at))}</b>・${esc(f.summary || "")}</span>
+        <button class="more sm ${bkView.armed ? "armed" : ""}" id="bkRestore">${bkView.armed ? "もう一度押すと、いまの状態を控えで置き換えます" : "この控えに戻す"}</button></div>`;
+      return `<${fold ? `details class="panel ops fold" id="opsBox" ${opsOpen ? "open" : ""}` : 'section class="panel ops"'} style="margin-top:24px">
+    ${fold ? `<summary><b>本番の運営</b><span class="hint">リハーサル・途中経過の控え・効果音</span></summary>` : '<div class="panel-head"><h2>本番の運営</h2></div>'}
+    <div class="ops-row">
+      <div><p class="h4">リハーサル</p><p class="hint">${REH ? "いまはリハーサル中です。ここでの操作は本番の記録とは別に保存され、スプレッドシートには書き込みません。" : "本番の記録とは別の場所で、本番と同じ流れを試せます。スプレッドシートへの書き込み・控えの保存はしません。"}</p></div>
+      <div class="seg">${REH ? '<button class="more sm" id="rehClear">リハーサルの記録を消す</button><button class="more sm primary" id="rehToggle">本番に戻る</button>' : '<button class="more sm" id="rehToggle">リハーサルを始める</button>'}</div>
+    </div>
+    <div class="ops-row">
+      <div><p class="h4">途中経過の控え</p><p class="hint" id="bkStatus">${bkStatusText()}</p>${found}</div>
+      <div class="seg">${canSync() ? `<button class="more sm" id="bkNow">いま保存</button><button class="more sm" id="bkCheck" ${bkView.loading ? "disabled" : ""}>${bkView.loading ? "確認中…" : "控えを確認"}</button>` : ""}</div>
+    </div>
+    <div class="ops-row">
+      <div><p class="h4">効果音</p><p class="hint">幕が開くとき・スロット・ステージや試合結果の発表・制限時間の終わりに音を鳴らします。配信で音を流す画面を選んでください。観客用画面で鳴らすときは、観客用画面を一度クリックしてください。</p></div>
+      <div class="seg" role="group" aria-label="効果音">${[["off", "オフ"], ["op", "運営画面で鳴らす"], ["aud", "観客用画面で鳴らす"]].map(([v, l]) => `<button class="chip" data-sfx="${v}" aria-pressed="${(S.sfx || "off") === v}">${l}</button>`).join("")}
+        <button class="more sm" id="sfxTest" ${(S.sfx || "off") === "op" ? "" : "hidden"}>試しに鳴らす</button></div>
+    </div>
+  </${fold ? "details" : "section"}>`;
+    }
+    function opsBind() {
+      if ($("rehToggle")) $("rehToggle").onclick = () => setRehearsal(!REH);
+      if ($("rehClear")) $("rehClear").onclick = e => {
+        if (!e.currentTarget.classList.contains("armed")) { e.currentTarget.classList.add("armed"); e.currentTarget.textContent = "もう一度押すと消します"; return }
+        try { localStorage.removeItem(KEY) } catch (er) { } location.reload();
+      };
+      if ($("bkNow")) $("bkNow").onclick = () => { bkDirty = true; backupPush(true) };
+      if ($("bkCheck")) $("bkCheck").onclick = backupCheck;
+      if ($("bkRestore")) $("bkRestore").onclick = backupRestore;
+      document.querySelectorAll("[data-sfx]").forEach(b => b.onclick = () => { S.sfx = b.dataset.sfx; save(); sfxUnlock(); render() });
+      if ($("opsBox")) $("opsBox").ontoggle = e => { opsOpen = e.target.open };
+      if ($("sfxTest")) $("sfxTest").onclick = () => { sfxUnlock(); sfx("open") };
+    }
+
+    /* ---------- 1. 試合結果シートへ書き込む ---------- */
+    let swArmed = false;
+    async function sheetWrite(btn) {
+      const flash = msg => { const t = $("toast"); if (t) { t.textContent = msg; clearTimeout(sheetWrite.t); sheetWrite.t = setTimeout(() => { const x = $("toast"); if (x) x.textContent = "" }, 6000) } };
+      if (REH) { flash("リハーサル中はスプレッドシートに書き込みません"); return }
+      if (!canSync()) { flash("スプレッドシートとつながっていないため、書き込めません"); return }
+      const teams = S.teams.map((t, i) => ({ name: t.name, members: [t.captain.name, ...S.picks.filter(pk => pk.team === i).map(pk => (S.pool.find(x => x.id === pk.player) || {}).name).filter(Boolean)] }));
+      btn.disabled = true; const label = btn.textContent; btn.textContent = "書き込み中…";
+      try {
+        const r = await syncPost({ action: "teams_write", teams, force: swArmed });
+        swArmed = false; btn.classList.remove("armed");
+        btn.textContent = "書き込みました";
+        flash(`「試合結果」シートに${r.written}チームを書き込みました${r.over && r.over.length ? `（${r.over.join("・")}は選手が${r.cols}人を超えたため、${r.cols}人目までです）` : ""}`);
+        setTimeout(() => { if (btn.isConnected) btn.textContent = "試合結果シートに書き込む" }, 4000);
+      } catch (e) {
+        if (e.code === "confirm") {
+          swArmed = true; btn.classList.add("armed"); btn.textContent = "もう一度押すと上書きします";
+          flash(`${e.message}${e.body && e.body.existing && e.body.existing.length ? `（いまのチーム：${e.body.existing.join("・")}）` : ""}上書きする場合は、もう一度押してください。`);
+        } else { btn.textContent = label; flash(e.message) }
+      }
+      btn.disabled = false;
+    }
+    function sheetBtnHTML() { return `<button class="more sm" id="sheetWrite" title="チーム名とメンバーを「試合結果」シートのチーム表に入れます">試合結果シートに書き込む</button>` }
+
+    /* ---------- 4. 指名の制限時間 ---------- */
+    const TIMER_OPTS = [0, 30, 60, 90, 120, 180];
+    function timerRid() { return S.round + "-" + S.attempt }
+    function timerLeft() { const t = S.timer; return !t ? 0 : t.stopped ? t.left : t.end - Date.now() }
+    function timerEnsure() {
+      if (AUD || LEADER || S.phase !== "draft" || S.mode !== "simul" || S.stage !== "nominate" || !(S.timerSec > 0)) return;
+      if (S.timer && S.timer.rid === timerRid()) return;
+      S.timer = { rid: timerRid(), end: Date.now() + S.timerSec * 1000, total: S.timerSec * 1000 };
+      save(); timerPush();
+    }
+    function timerPush() {
+      if (typeof remoteOn !== "function" || !remoteOn() || !S.rm || !S.rm.ready) return;
+      const t = S.timer; if (!t) return;
+      syncPost({ action: "timer_set", rid: t.rid, left: timerLeft(), stopped: !!t.stopped }).catch(() => { });
+    }
+    function timerHTML() {
+      if (S.phase !== "draft" || S.mode !== "simul" || S.stage !== "nominate" || !S.timer || S.timer.rid !== timerRid()) return "";
+      return `<div class="tmr" id="tmr"><span class="lab">指名の残り時間</span><b id="tmrNum">--:--</b><span class="tbar"><i id="tmrFill"></i></span>
+    ${AUD ? "" : `<span class="seg"><button class="more sm" id="tmrAdd">+30秒</button><button class="more sm" id="tmrStop">${S.timer.stopped ? "再開" : "止める"}</button></span>`}</div>`;
+    }
+    function timerBind() {
+      if ($("tmrAdd")) $("tmrAdd").onclick = () => { const t = S.timer; if (t.stopped) t.left += 30000; else t.end += 30000; t.total += 30000; t.buzzed = false; save(); timerPush(); timerTick() };
+      if ($("tmrStop")) $("tmrStop").onclick = () => {
+        const t = S.timer;
+        if (t.stopped) { t.end = Date.now() + t.left; t.stopped = false } else { t.left = timerLeft(); t.stopped = true }
+        save(); timerPush(); render();
+      };
+    }
+    let tmrLastSec = null;
+    function timerTick() {
+      const el = $("tmrNum"); if (!el || !S.timer) return;
+      const t = S.timer, left = timerLeft(), s = Math.max(0, Math.ceil(left / 1000));
+      el.textContent = left <= 0 ? "時間切れ" : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+      const f = $("tmrFill"); if (f) f.style.width = Math.max(0, Math.min(1, left / t.total)) * 100 + "%";
+      const box = $("tmr"); box.classList.toggle("warn", left > 0 && left <= 10000); box.classList.toggle("over", left <= 0); box.classList.toggle("paused", !!t.stopped);
+      if (!t.stopped && s !== tmrLastSec) {
+        if (s > 0 && s <= 5 && tmrLastSec !== null) sfx("beep");
+        if (s === 0 && tmrLastSec !== null && tmrLastSec > 0) sfx("buzzer");
+      }
+      tmrLastSec = t.stopped ? null : s;
+    }
+    setInterval(timerTick, 200);
+
+    /* ---------- 6. 効果音（音源ファイルは使わず、その場で合成） ---------- */
+    let AC = null;
+    function ac() { if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C() } return AC }
+    function sfxUnlock() { const c = ac(); if (c && c.state === "suspended") c.resume(); sfxGate() }
+    function sfxHere() { const m = S.sfx || "off"; return LEADER ? false : m === "op" ? !AUD : m === "aud" ? AUD : false }
+    function sfxGate() {
+      const need = AUD && sfxHere() && (!AC || AC.state !== "running");
+      let b = $("sfxGate");
+      if (need && !b) {
+        document.body.insertAdjacentHTML("beforeend", '<button class="sfx-gate" id="sfxGate">クリックして効果音をオンにする</button>');
+        b = $("sfxGate"); b.onclick = () => { sfxUnlock(); setTimeout(sfxGate, 100) };
+      } else if (!need && b) b.remove();
+    }
+    addEventListener("pointerdown", () => { if (AC && AC.state === "suspended") AC.resume() }, true);
+    addEventListener("keydown", () => { if (AC && AC.state === "suspended") AC.resume() }, true);
+    function sTone(c, t, f, d, type, g, f2) {
+      const o = c.createOscillator(), a = c.createGain();
+      o.type = type || "sine"; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+      a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(g || .2, t + .012); a.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(a).connect(c.destination); o.start(t); o.stop(t + d + .05);
+    }
+    let sNoiseBuf = null;
+    function sNoise(c, t, d, g, f1, f2, q) {
+      if (!sNoiseBuf) { sNoiseBuf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const x = sNoiseBuf.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1 }
+      const s = c.createBufferSource(), fl = c.createBiquadFilter(), a = c.createGain();
+      s.buffer = sNoiseBuf; s.loop = true; fl.type = "bandpass"; fl.Q.value = q || 1;
+      fl.frequency.setValueAtTime(f1, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + d);
+      a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(g, t + .02); a.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      s.connect(fl).connect(a).connect(c.destination); s.start(t); s.stop(t + d + .05);
+    }
+    function sFanfare(c, t) {
+      [[523.3, 0], [659.3, .12], [784, .24], [1046.5, .38]].forEach(([f, dt], i) => {
+        sTone(c, t + dt, f, i === 3 ? 1.1 : .28, "triangle", .22); sTone(c, t + dt, f * 2, i === 3 ? .9 : .2, "sine", .06);
+      });
+      sNoise(c, t + .38, 1.4, .18, 6000, 9000, .6);   // シンバル
+    }
+    function sRoll(c, t, d) { for (let x = 0; x < d; x += .055) sNoise(c, t + x, .07, .05 + .2 * (x / d), 1800, 1200, .8) }
+    function sfx(kind, ms) {
+      if (!sfxHere()) return;
+      const c = ac(); if (!c || c.state !== "running") { sfxGate(); return }
+      const t = c.currentTime + .02;
+      if (kind === "open") { sNoise(c, t, .55, .25, 400, 3200, .9);[1046.5, 1318.5, 1568].forEach((f, i) => sTone(c, t + .35 + i * .08, f, .5, "sine", .12)) }
+      else if (kind === "reveal") { const d = Math.max(0, (ms || 0) / 1000); sTone(c, t + d, 660, .16, "sine", .2, 990); sTone(c, t + d + .1, 1320, .3, "sine", .1) }
+      else if (kind === "final") { const d = (ms || 4800) / 1000; sRoll(c, t, d); sFanfare(c, t + d) }
+      else if (kind === "spin") {
+        const d = (ms || 10000) / 1000; let x = 0, k = 0;
+        while (x < d - .25) { sTone(c, t + x, 1400, .03, "square", .05); k++; x += .045 + .5 * Math.pow(x / d, 3) }
+        sFanfare(c, t + d);
+      }
+      else if (kind === "done") sFanfare(c, t);
+      else if (kind === "beep") sTone(c, t, 880, .12, "sine", .2);
+      else if (kind === "buzzer") { sTone(c, t, 220, .7, "square", .12); sTone(c, t, 233, .7, "square", .08) }
+    }
+    /* 状態の変化から音を決める（運営・観客どちらの画面でも同じ判定。鳴らすのは選んだ画面だけ） */
+    let sfxPrev = null;
+    function sfxWatch() {
+      const sp = (S.lotteries || []).filter(l => l.spinAt && l.winner == null).map(l => l.spinAt);
+      const cur = {
+        ann: S.phase === "draft" && S.stage === "announce" ? `${S.round}-${S.attempt}` : "", annIdx: S.annIdx || 0,
+        spin: sp.length ? Math.max(...sp) : 0,
+        stg: S.stg ? `${S.stg.shown}:${S.stg.at}` : "", mr: S.mres ? `${S.mres.shown}:${S.mres.at}` : "",
+        done: S.phase === "draft" && (S.mode === "simul" ? S.stage === "done" : typeof isDone === "function" && isDone())
+      };
+      const prev = sfxPrev; sfxPrev = cur;
+      sfxGate();
+      if (!prev || !sfxHere()) return;
+      const now = Date.now();
+      if (cur.ann && cur.ann === prev.ann && cur.annIdx > prev.annIdx) sfx("open");
+      if (cur.spin && cur.spin !== prev.spin && now - cur.spin < 1500) sfx("spin", SPIN_MS - (now - cur.spin));
+      if (cur.stg !== prev.stg && S.stg && S.stg.at && now - S.stg.at < 1500) {
+        if (stLatest(S.stg) === 0) sfx("final", ST_SUSP + ST_SHUF1 - (now - S.stg.at)); else sfx("reveal", ST_SHUF - (now - S.stg.at));
+      }
+      if (cur.mr !== prev.mr && S.mres && S.mres.at && now - S.mres.at < 1500) {
+        if (mrLatest(S.mres) === 0) sfx("final", ST_SUSP + ST_SHUF1 - (now - S.mres.at)); else sfx("reveal", ST_SHUF - (now - S.mres.at));
+      }
+      if (cur.done && !prev.done) sfx("done");
+    }
+
     function render() {
+      renderMain();
+      if (!AUD && !LEADER && !(S.phase !== "draft" && S.view === "main")) { $("app").insertAdjacentHTML("beforeend", opsPanelHTML(true)); opsBind() }
+      try { if (!AUD && !LEADER) timerBind(); timerTick(); sfxWatch() } catch (e) { }
+    }
+    function renderMain() {
       stGen++;
       const stageView = S.view === "stage", matchView = S.view === "match";
       document.body.classList.toggle("drafting", stageView || matchView || S.phase === "draft");
@@ -5251,8 +5765,10 @@
         render();
       };
       addEventListener("storage", e => { if (e.key === KEY) pull() });
+      setInterval(() => { let f = false; try { f = localStorage.getItem(REH_FLAG) === "1" } catch (e) { } if (f !== REH) location.reload() }, 1000);
       setInterval(pull, 300);
     }
+    rehBoot();
     if (LEADER) leaderBoot();
     else { render(); loadRoster(); rmStart() }
   </script>
