@@ -1422,12 +1422,33 @@ function wrapLines(g, text, w, max) {
   if (out.length === max && [...out.join("")].length < [...String(text || "").replace(/\s+/g, " ")].length) out[max - 1] = fitText(g, out[max - 1] + "…", w);
   return out;
 }
+/* 全文を折り返す（改行もそのまま） */
+function wrapAll(g, text, w) {
+  const out = [];
+  String(text || "").replace(/\r/g, "").split("\n").forEach(par => {
+    let line = "";
+    for (const ch of [...par.replace(/[ \t]+/g, " ")]) {
+      if (g.measureText(line + ch).width > w && line) { out.push(line); line = ch }
+      else line += ch;
+    }
+    out.push(line);
+  });
+  while (out.length && !out[out.length - 1].trim()) out.pop();
+  return out;
+}
 async function rosterPNG(players, caps) {
   const cs = getComputedStyle(document.documentElement), v = k => cs.getPropertyValue(k).trim();
   const BG = v("--bg") || "#f6f2e8", CARD = v("--surface") || "#fffdf7", LINE = v("--line") || "#d9cfbb", S2 = v("--surface-2") || "#eee7d8",
     FG = v("--fg") || "#141210", FG2 = v("--fg-2") || "#4a453d", FG3 = v("--fg-3") || "#8a8174", ACC = v("--accent") || "#d1201b", SUMI = v("--sumi") || FG, KIN = v("--kin") || "#c9a227";
-  const W = 1600, PAD = 28, HEAD = 96, LAB = 42, ROW = 104, FOOT = 46;
-  const H = PAD + HEAD + LAB + ROW * players.length + 18 + FOOT;
+  const W = 1600, PAD = 28, HEAD = 96, LAB = 42, ROW = 104, FOOT = 46, LH = 23;
+  const colPR0 = PAD + 1070, prW0 = W - PAD * 2 - 1070 - 26;
+  /* 自己PRは全文：行数に合わせて行の高さを伸ばす */
+  const mg = document.createElement("canvas").getContext("2d"); mg.font = `600 16px ${PNG_FONT}`;
+  const prLines = players.map(p => p.pr ? wrapAll(mg, p.pr, prW0) : []);
+  const rowH = prLines.map(l => Math.max(ROW, l.length * LH + 26));
+  const rowY = []; rowH.reduce((a, h, i) => (rowY[i] = a, a + h), 0);
+  const bodyH = rowH.reduce((a, h) => a + h, 0);
+  const H = PAD + HEAD + LAB + bodyH + 18 + FOOT;
   const scale = 2, cv = document.createElement("canvas");
   cv.width = W * scale; cv.height = H * scale;
   const g = cv.getContext("2d"); g.scale(scale, scale); g.textBaseline = "middle";
@@ -1437,7 +1458,7 @@ async function rosterPNG(players, caps) {
   await Promise.all([...want].map(async s => imgs[s] = await loadImg(s)));
 
   g.fillStyle = BG; g.fillRect(0, 0, W, H);
-  const cx = PAD, cw = W - PAD * 2, top = PAD, cardH = HEAD + LAB + ROW * players.length + 18;
+  const cx = PAD, cw = W - PAD * 2, top = PAD, cardH = HEAD + LAB + bodyH + 18;
   g.save(); rr(g, cx, top, cw, cardH, 16); g.fillStyle = CARD; g.fill(); g.strokeStyle = LINE; g.lineWidth = 1.5; g.stroke(); g.clip();
   // 見出し：墨の帯＋金の線
   g.fillStyle = SUMI; g.fillRect(cx, top, cw, HEAD);
@@ -1447,15 +1468,15 @@ async function rosterPNG(players, caps) {
   g.font = `800 18px ${PNG_FONT}`; g.textAlign = "right"; g.globalAlpha = .85;
   g.fillText(`${players.length}人が出場`, cx + cw - 28, top + HEAD / 2); g.globalAlpha = 1;
   // 列
-  const colNo = cx + 36, colAv = cx + 100, colName = cx + 148, colWeap = cx + 400, colPts = cx + 756, colPR = cx + 1130, prW = cw - (colPR - cx) - 26;
+  const colNo = cx + 36, colAv = cx + 100, colName = cx + 148, colWeap = cx + 400, colPts = cx + 756, colPR = colPR0;
   g.fillStyle = ACC; g.font = `800 15px ${PNG_FONT}`; g.textAlign = "left";
   const ly = top + HEAD + LAB / 2 + 2;
   g.textAlign = "center"; g.fillText("No.", colNo, ly); g.textAlign = "left";
   g.fillText("選手", colName, ly); g.fillText("使用武器", colWeap, ly); g.fillText("勝利ボーナス点", colPts, ly); g.fillText("自己PR", colPR, ly);
 
   players.forEach((p, k) => {
-    const y = top + HEAD + LAB + ROW * k, my = y + ROW / 2, cap = caps.has(p.name);
-    if (cap) { g.fillStyle = "rgba(209,32,27,.06)"; g.fillRect(cx, y, cw, ROW); g.fillStyle = ACC; g.fillRect(cx, y, 5, ROW) }
+    const RH = rowH[k], y = top + HEAD + LAB + rowY[k], my = y + RH / 2, cap = caps.has(p.name);
+    if (cap) { g.fillStyle = "rgba(209,32,27,.06)"; g.fillRect(cx, y, cw, RH); g.fillStyle = ACC; g.fillRect(cx, y, 5, RH) }
     if (k > 0) { g.strokeStyle = LINE; g.setLineDash([5, 5]); g.lineWidth = 1; g.beginPath(); g.moveTo(cx + 18, y); g.lineTo(cx + cw - 18, y); g.stroke(); g.setLineDash([]) }
     g.fillStyle = FG3; g.font = `800 16px ${PNG_FONT}`; g.textAlign = "center"; g.fillText(String(k + 1), colNo, my + 1);
     const ar = 28, icon = imgs[safeSrc(p.icon)];
@@ -1470,29 +1491,28 @@ async function rosterPNG(players, caps) {
     (p.weapons || []).slice(0, 3).forEach((n, j) => {
       const w = weaponOf(n), bx = colWeap + j * 112;
       if (!w.known) { g.fillStyle = FG3; g.font = `700 13px ${PNG_FONT}`; g.textAlign = "left"; g.fillText(fitText(g, n, 104), bx, my); return }
-      const wi = imgs[w.img]; if (wi) g.drawImage(wi, bx + 22, y + 10, 56, 56);
+      const wy = my - ROW / 2, wi = imgs[w.img]; if (wi) g.drawImage(wi, bx + 22, wy + 10, 56, 56);
       [w.subImg, w.spImg].forEach((s, q) => {
-        const kx = bx + 20 + q * 32, ky = y + 68;
+        const kx = bx + 20 + q * 32, ky = my - ROW / 2 + 68;
         rr(g, kx, ky, 28, 28, 6); g.fillStyle = SUMI; g.fill();
         const ki = imgs[s]; if (ki) g.drawImage(ki, kx + 2, ky + 2, 24, 24);
       });
     });
     if (hasPts(p)) {
-      let x = colPts, sum = 0;
+      let x = colPts;
       PT_RULES.forEach(r => {
-        const val = p.pts[r.k], s = val == null ? "-" : String(val); sum += Number(val) || 0;
+        const val = p.pts[r.k], s = val == null ? "-" : String(val);
         g.font = `900 22px ${PNG_FONT}`; const pw = 40 + g.measureText(s).width + 14;
         rr(g, x, my - 20, pw, 40, 20); g.fillStyle = CARD; g.fill(); g.strokeStyle = LINE; g.lineWidth = 1.5; g.stroke();
         const im = imgs[r.img]; if (im) g.drawImage(im, x + 5, my - 15, 30, 30);
         g.fillStyle = FG; g.textAlign = "left"; g.fillText(s, x + 38, my + 1);
         x += pw + 8;
       });
-      g.fillStyle = ACC; g.font = `900 17px ${PNG_FONT}`; g.fillText(`合計${sum}点`, x + 4, my + 1);
     }
     if (p.pr) {
       g.fillStyle = FG2; g.font = `600 16px ${PNG_FONT}`; g.textAlign = "left";
-      const lines = wrapLines(g, p.pr, prW, 3), lh = 23;
-      lines.forEach((l, i) => g.fillText(l, colPR, my + (i - (lines.length - 1) / 2) * lh + 1));
+      const lines = prLines[k];
+      lines.forEach((l, i) => g.fillText(l, colPR, my + (i - (lines.length - 1) / 2) * LH + 1));
     }
   });
   g.restore();
