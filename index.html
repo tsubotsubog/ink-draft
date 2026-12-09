@@ -622,6 +622,64 @@
   .gd-thinking span { width: 12px; height: 12px; border-radius: 50%; background: var(--fg-3); animation: gdDot 1.2s ease-in-out infinite }
   .gd-thinking span:nth-child(2) { animation-delay: .2s } .gd-thinking span:nth-child(3) { animation-delay: .4s }
   @keyframes gdDot { 50% { transform: translateY(-8px); opacity: .5 } }
+  /* 試合日：メニュー（ハンバーガー） */
+  .gd-burger { display: inline-flex; align-items: center; gap: 8px; position: relative }
+  .gd-burger .bars { display: grid; gap: 3px; width: 16px } .gd-burger .bars i { display: block; height: 2px; background: currentColor; border-radius: 2px }
+  .gd-burger.dot::after { content: ""; position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface) }
+  .gd-drawer { position: fixed; inset: 0; z-index: 1000; pointer-events: none }
+  .gd-scrim { position: absolute; inset: 0; background: rgba(20, 18, 16, .45); opacity: 0; transition: opacity .2s }
+  .gd-dpanel { position: absolute; top: 0; right: 0; bottom: 0; width: min(560px, 94vw); background: var(--bg); box-shadow: -8px 0 30px rgba(0,0,0,.18); transform: translateX(100%); transition: transform .25s ease; display: flex; flex-direction: column }
+  .gd-drawer.open { pointer-events: auto } .gd-drawer.open .gd-scrim { opacity: 1 } .gd-drawer.open .gd-dpanel { transform: none }
+  .gd-dpanel > header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: var(--sumi); color: #fff; border-bottom: 4px solid var(--kin) }
+  .gd-dpanel > header b { font-size: 18px; font-weight: 900 }
+  .gd-dnav { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 18px; border-bottom: 1px solid var(--line); background: var(--surface) }
+  .gd-dnav a { font-size: 13px; font-weight: 800; color: var(--fg); text-decoration: none; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px }
+  .gd-dnav a:hover { border-color: var(--accent); color: var(--accent) }
+  .gd-dbody { overflow-y: auto; padding: 4px 18px 40px; flex: 1 }
+  .gd-sec { padding: 16px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 8px }
+  .gd-sec h3 { margin: 0 0 6px; font-size: 16px; font-weight: 900; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline }
+  .gd-dbody .gd-rtab { grid-template-columns: 1fr }
+  .gd-dbody .ops { margin-top: 16px !important }
+  body.gd-menu-on { overflow: hidden }
+  @media (prefers-reduced-motion: reduce) { .gd-dpanel, .gd-scrim { transition: none } }
+  /* 表示の切り替え */
+  .gd-showbar { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 14px; display: grid; gap: 8px }
+  .gd-showrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px }
+  .gd-showrow .lab { font-size: 12px; font-weight: 800; color: var(--fg-3) } .gd-showrow .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px }
+  .gd-showrow .chip { display: inline-flex; align-items: center; gap: 6px } .gd-showrow .sw { width: 12px; height: 12px; border-radius: 50% }
+  .gd-showrow .chip.live { box-shadow: 0 0 0 2px var(--accent) inset }
+  .gd-showrow .onair { font-style: normal; font-size: 10px; font-weight: 800; background: var(--accent); color: var(--accent-ink); padding: 1px 6px; border-radius: 999px }
+  .gd-showrow.aud { font-size: 14px; border-top: 1px dashed var(--line); padding-top: 8px }
+  /* 対戦表 */
+  .gd-sched { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 16px }
+  .gd-room { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden }
+  .gd-room h3 { margin: 0; padding: 10px 16px; background: var(--sumi); color: #fff; font-size: 18px; font-weight: 900; border-bottom: 3px solid var(--kin) }
+  .gd-room ol { list-style: none; margin: 0; padding: 6px 12px 12px; display: grid; gap: 8px }
+  .gd-room li { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg) }
+  .gd-room li .no { font-weight: 900; font-size: 13px; color: var(--fg-3) }
+  .gd-room li .vs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px } .gd-room li .vs em { font-style: normal; font-weight: 900; color: var(--accent) }
+  .gd-room li .sc { font-weight: 900 } .gd-room li .st { font-size: 12px; font-weight: 800; color: var(--fg-3) }
+  .gd-room li.now { border: 2px solid var(--accent) } .gd-room li.now .st { color: var(--accent) } .gd-room li.done { opacity: .55 }
+  .gd-sched.aud .gd-room li { padding: 14px } .gd-sched.aud .gd-tc { font-size: 18px }
+  @media (max-width: 900px) { .gd-sched { grid-template-columns: 1fr } }
+  /* チーム紹介 */
+  .gd-tinfo { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(240px, 1fr); gap: 16px; align-items: start }
+  .gd-tinfo .rteam-h b { font-size: 26px }
+  .gd-tm { display: grid; grid-template-columns: 64px minmax(110px, 1fr) auto auto minmax(160px, 1.4fr); align-items: center; gap: 14px; padding: 10px 16px }
+  .gd-tm + .gd-tm { border-top: 1px dashed var(--line) }
+  .gd-tm .nm { display: flex; align-items: center; gap: 8px; min-width: 0 } .gd-tm .nm b { font-size: 19px; font-weight: 900 }
+  .gd-tm .cap { flex: none; font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: var(--accent); color: var(--accent-ink) }
+  .gd-tm .pr { font-size: 13px; color: var(--fg-2); white-space: pre-wrap; overflow-wrap: anywhere }
+  .gd-tside { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; border-top: 6px solid var(--tc) }
+  .gd-tside h3 { margin: 4px 0 8px; font-size: 15px; font-weight: 900 }
+  .gd-trule { margin: 0 0 10px; font-size: 14px } .gd-trule b { font-size: 18px; color: var(--accent) }
+  .gd-tgames { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
+  .gd-tgames li { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px }
+  .gd-tgames li em { font-style: normal; font-weight: 700; font-size: 13px } .gd-tgames li .st { grid-column: 2 / -1; font-size: 12px; font-weight: 800; color: var(--fg-3) }
+  .gd-tgames li .no { font-weight: 900; font-size: 13px; color: var(--fg-3) }
+  .gd-tgames li.now { border: 2px solid var(--accent) } .gd-tgames li.now .st { color: var(--accent) } .gd-tgames li.done { opacity: .55 }
+  .gd-tdot { display: inline-block; width: .7em; height: .7em; border-radius: 50%; margin-right: .3em; vertical-align: .05em }
+  @media (max-width: 1000px) { .gd-tinfo { grid-template-columns: 1fr } .gd-tm { grid-template-columns: 56px minmax(0, 1fr); row-gap: 6px } .gd-tm .wp, .gd-tm .pp, .gd-tm .pr { grid-column: 2 } }
   .lv-rules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0 }
   .lv-rules .more { padding: 14px 4px; font-size: 16px }
   .lv-sched { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
@@ -3251,7 +3309,8 @@ function renderGame() {
   const m = g.m[g.cur];
   $("heroEyebrow").textContent = "MATCH DAY";
   const doneN = g.m.filter(gdDone).length;
-  $("headActions").innerHTML = "";
+  $("headActions").innerHTML = AUD || !m ? "" : `<button class="more sm gd-burger ${gdMenuDot() ? "dot" : ""}" id="gdMenuBtn" aria-expanded="${gdMenu}" aria-controls="gdDrawer"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>メニュー</button>`;
+  if ($("gdMenuBtn")) $("gdMenuBtn").onclick = () => gdMenuSet(!gdMenu);
   if (!m) {
     gdLastHTML = ""; gdGen++;
     $("heroTitle").textContent = "試合";
@@ -3260,6 +3319,20 @@ function renderGame() {
     $("app").innerHTML = `<section class="panel"><div class="panel-head"><h2>試合</h2></div><p class="note">${AUD ? "まもなく試合が始まります。" : "対戦するチームがまだありません。ドラフトを終えるか、スプレッドシートの「試合結果」シートにチームを入れてから読み込んでください。"}</p>
       ${AUD ? "" : '<div class="gd-act"><button class="more" id="gdReload">スプレッドシートから読み込む</button></div>'}</section>`;
     if ($("gdReload")) $("gdReload").onclick = loadRoster;
+    return;
+  }
+  /* 対戦表・チーム紹介（運営画面で表示し、ボタンで観客画面にも出す） */
+  const mode = gdMode();
+  if (mode !== "match") {
+    const team = mode.startsWith("team:") ? mode.slice(5) : null;
+    $("heroTitle").innerHTML = team ? `<span class="gd-tdot" style="background:${gdTeam(team).color.bg}"></span>${esc(team)}` : "対戦表";
+    $("heroSub").textContent = team ? "チーム紹介" : `${g.m.length}試合 ・ ${[...new Set(g.m.map(gdRoom))].join("・")}`;
+    setFacts(team ? [[gdTeam(team).members.length, "メンバー"]] : [[doneN, "終了"], [g.m.length - doneN, "残り"]]);
+    const html = `${AUD ? "" : gdShowBarHTML() + gdDrawerHTML()}<div data-gdview="${esc(mode)}">${team ? gdTeamInfoHTML(team) : gdSchedHTML()}</div>`;
+    if (html === gdLastHTML && $("app").querySelector("[data-gdview]")) return;
+    gdLastHTML = html; gdGen++;
+    $("app").innerHTML = html;
+    gdBind();
     return;
   }
   $("heroTitle").innerHTML = `第${g.cur + 1}戦　${esc(m.a)} <em>vs</em> ${esc(m.b)}`;
@@ -3283,12 +3356,82 @@ function renderGame() {
   const ni = gdNextIdx(), nm = g.m[ni];
   const next = !AUD && fin && nm ? `<div class="gd-act"><button class="more primary" id="gdNext">次の対戦へ（第${ni + 1}戦 ${esc(nm.a)} vs ${esc(nm.b)}・${esc(gdRoom(nm))}）</button></div>` : "";
   const manualNote = !AUD && gdManual(m) ? `<p class="note gd-mnote"><b>${esc(gdRoom(m))}</b>の対戦です。観客画面には配信卓の対戦（第${gdAudIdx() + 1}戦）が出たままです。</p>` : "";
-  const html = `${AUD ? "" : gdRulesHTML() + gdRoomsHTML() + gdUrlsHTML()}${list}${manualNote}${head}<section class="gd-games">${[0, 1, 2].map(k => gdCardHTML(m, k)).join("")}</section>${next}${pool}${AUD ? "" : gdResetHTML()}`;
+  const html = `${AUD ? "" : gdShowBarHTML() + gdDrawerHTML(pool)}${list}${manualNote}<div data-gdview="match">${head}<section class="gd-games">${[0, 1, 2].map(k => gdCardHTML(m, k)).join("")}</section></div>${next}`;
   /* 中身が変わらないときは描き直さない（画像のちらつき防止） */
   if (html === gdLastHTML && $("app").querySelector(".gd-games")) return;
   gdLastHTML = html; gdGen++;
   $("app").innerHTML = html;
   gdBind(); gdAnimate();
+}
+/* ---------- 表示の切り替え：試合 / 対戦表 / チーム紹介 ---------- */
+let gdView = "match";                // 運営画面でいま見ているもの（保存しない）
+function gdModeOk(v) { return v === "match" || v === "sched" || (v && v.startsWith("team:") && gdTeams().some(t => t.name === v.slice(5))) }
+function gdMode() { const v = AUD ? (S.gd.show || "match") : gdView; return gdModeOk(v) ? v : "match" }
+function gdModeLabel(v) { const g = S.gd; return !v || v === "match" ? `試合（第${gdAudIdx() + 1}戦）` : v === "sched" ? "対戦表" : `チーム紹介：${v.slice(5)}` }
+function gdShowBarHTML() {
+  const g = S.gd, aud = g.show && gdModeOk(g.show) ? g.show : "match", same = aud === gdView;
+  const b = (v, l, extra) => `<button class="chip ${gdView === v ? "on" : ""} ${aud === v ? "live" : ""}" data-gdview-go="${esc(v)}" aria-pressed="${gdView === v}" ${extra || ""}>${l}${aud === v ? '<i class="onair">観客画面</i>' : ""}</button>`;
+  return `<section class="gd-showbar" aria-label="表示の切り替え">
+    <div class="gd-showrow"><span class="lab">表示</span>${b("match", "試合")}${b("sched", "対戦表")}<span class="sep"></span><span class="lab">チーム紹介</span>${gdTeams().map(t => b("team:" + t.name, `<span class="sw" style="background:${t.color.bg}"></span>${esc(t.name)}`)).join("")}</div>
+    <div class="gd-showrow aud"><span>観客画面：<b>${esc(gdModeLabel(aud))}</b></span>
+      ${same ? '<span class="hint">いま見ている画面が観客画面に出ています</span>' : `<button class="more sm primary" id="gdShowPush">${gdView === "match" ? "観客画面を試合に戻す" : "この画面を観客画面に出す"}</button>`}
+      ${!same && aud !== "match" && gdView !== "match" ? '<button class="more sm" id="gdShowBack">観客画面を試合に戻す</button>' : ""}</div>
+  </section>`;
+}
+function gdStatus(m, i) {
+  if (gdDone(m)) return { k: "done", t: "終了" };
+  if (!gdManual(m) && gdAudIdx() === i) return { k: "now", t: gdStarted(m) ? "配信中" : "次に配信" };
+  if (gdStarted(m)) return { k: "now", t: "対戦中" };
+  return { k: "", t: "これから" };
+}
+function gdSchedHTML() {
+  const g = S.gd, rooms = GD_ROOMS.filter(r => g.m.some(m => gdRoom(m) === r));
+  return `<section class="gd-sched ${AUD ? "aud" : ""}" style="--cols:${rooms.length}">${rooms.map(r => `<div class="gd-room"><h3>${esc(r)}</h3><ol>${g.m.map((m, i) => [m, i]).filter(([m]) => gdRoom(m) === r).map(([m, i]) => {
+    let st = gdStatus(m, i); if (st.t === "次に配信" || st.t === "これから") st = { k: "", t: "" };
+    const ta = gdTotal(m, "a"), tb = gdTotal(m, "b");
+    const score = !AUD && gdStarted(m) ? `<span class="sc">${ta} - ${tb}</span>` : "";
+    return `<li class="${st.k}"><span class="no">第${i + 1}戦</span><span class="vs">${gdChip(m.a)}<em>vs</em>${gdChip(m.b)}</span>${score}<span class="st">${st.t}</span></li>`;
+  }).join("")}</ol></div>`).join("")}</section>`;
+}
+function gdTeamInfoHTML(name) {
+  const g = S.gd, t = gdTeam(name), ms = t.members.filter(Boolean);
+  const games = g.m.map((m, i) => [m, i]).filter(([m]) => m.a === name || m.b === name);
+  return `<section class="gd-tinfo ${AUD ? "aud" : ""}" style="--tc:${t.color.bg};--tf:${t.color.fg}">
+    <div class="rteam"><div class="rteam-h"><b>${esc(name)}</b>${teamPts(ms)}</div>
+      ${ms.length ? ms.map((p, i) => `<div class="gd-tm">${avatar(p, "l")}<span class="nm"><b>${esc(p.name)}</b>${i === 0 ? '<span class="cap">C</span>' : ""}</span>
+        <span class="wp">${weaponStack(p)}</span><span class="pp">${ptsMini(p) || '<span class="wnone">—</span>'}</span><span class="pr">${p.pr ? esc(p.pr) : ""}</span></div>`).join("")
+      : '<p class="note">メンバーの情報がありません（スプレッドシートの選手名とチーム表の名前を確認してください）。</p>'}</div>
+    <div class="gd-tside">
+      ${AUD ? "" : `<p class="gd-trule">第3試合の指定ルール：<b>${esc(g.rules[name] || "未定")}</b><span class="hint">（運営画面だけに表示）</span></p>`}
+      <h3>対戦予定</h3><ol class="gd-tgames">${games.map(([m, i]) => { const st = gdStatus(m, i), op = m.a === name ? m.b : m.a;
+        return `<li class="${st.k}"><span class="no">第${i + 1}戦</span><span>vs ${gdChip(op)}</span><em>${esc(gdRoom(m))}</em><span class="st">${st.t}</span></li>` }).join("")}</ol>
+    </div></section>`;
+}
+/* ---------- メニュー（ハンバーガー）：設定類はここにまとめる ---------- */
+let gdMenu = false;
+function gdMenuDot() { const g = S.gd; return !!(g && g.m.length && !gdRuleClosed() && [...new Set(g.m.flatMap(m => [m.a, m.b]))].some(t => !g.rules[t])) }
+function gdMenuSet(on) {
+  gdMenu = on;
+  const d = $("gdDrawer"); if (d) d.classList.toggle("open", on);
+  document.body.classList.toggle("gd-menu-on", on);
+  const b = $("gdMenuBtn"); if (b) b.setAttribute("aria-expanded", on);
+  if (on && d) setTimeout(() => { const x = d.querySelector(".gd-dclose"); if (x) x.focus() }, 50);
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape" && gdMenu) gdMenuSet(false) });
+function gdSecify(html) {
+  return html.replace(/<details class="panel gd-pool" data-gdd="(\w+)"[^>]*><summary><b>(.*?)<\/b><span class="hint">(.*?)<\/span><\/summary>/g,
+    (_, id, t, h) => `<section class="gd-sec" id="gdsec-${id}"><h3>${t}<span class="hint">${h}</span></h3>`).replace(/<\/details>/g, "</section>");
+}
+function gdDrawerHTML(pool) {
+  const secs = [["rules", "指定ルール"], ["rooms", "部屋割り"], ["urls", "リーダーURL"], ["pool", "ステージ候補"], ["reset", "リセット"], ["ops", "本番の運営"]];
+  const poolH = pool || `<details class="panel gd-pool" data-gdd="pool"><summary><b>ステージ候補</b><span class="hint">${S.gd.pool.map(esc).join("・") || "まだありません"}</span></summary><div class="gd-act"><button class="more sm" id="gdPoolRe">投票結果から取り直す</button></div></details>`;
+  const body = gdSecify(gdRulesHTML() + gdRoomsHTML() + gdUrlsHTML() + poolH + gdResetHTML()) + `<div id="gdsec-ops">${opsPanelHTML(false)}</div>`;
+  return `<div class="gd-drawer ${gdMenu ? "open" : ""}" id="gdDrawer"><div class="gd-scrim" data-gdmclose></div>
+    <aside class="gd-dpanel" role="dialog" aria-label="メニュー" aria-modal="true">
+      <header><b>メニュー</b><button class="more sm gd-dclose" data-gdmclose aria-label="メニューを閉じる">閉じる ✕</button></header>
+      <nav class="gd-dnav">${secs.map(([k, l]) => `<a href="#gdsec-${k}" data-gdjump="${k}">${l}</a>`).join("")}</nav>
+      <div class="gd-dbody">${body}</div>
+    </aside></div>`;
 }
 function gdNextIdx() {
   const g = S.gd, room = gdRoom(g.m[g.cur]);
@@ -3343,6 +3486,13 @@ function gdBind() {
   document.querySelectorAll("[data-gdm]").forEach(b => b.onclick = () => { gdSetCur(+b.dataset.gdm); save(); render() });
   document.querySelectorAll("[data-gdtrule]").forEach(el => el.onchange = () => gdTeamRule(el.dataset.gdtrule, el.value));
   document.querySelectorAll("[data-gdroom]").forEach(el => el.onchange = () => { const m = g.m[+el.dataset.gdroom]; m.room = el.value; if (g.audCur === +el.dataset.gdroom && gdManual(m)) delete g.audCur; if (g.cur === +el.dataset.gdroom) gdSetCur(g.cur); save(); render() });
+  document.querySelectorAll("[data-gdview-go]").forEach(b => b.onclick = () => { gdView = b.dataset.gdviewGo; render(); window.scrollTo({ top: 0 }) });
+  if ($("gdShowPush")) $("gdShowPush").onclick = () => { g.show = gdView === "match" ? null : gdView; save(); render() };
+  if ($("gdShowBack")) $("gdShowBack").onclick = () => { g.show = null; save(); render() };
+  document.querySelectorAll("[data-gdmclose]").forEach(b => b.onclick = () => gdMenuSet(false));
+  document.querySelectorAll("[data-gdjump]").forEach(a => a.onclick = e => { e.preventDefault(); const t = $("gdsec-" + a.dataset.gdjump); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }) });
+  if ($("opsBox") || document.querySelector("#gdsec-ops .ops")) opsBind();
+  document.body.classList.toggle("gd-menu-on", gdMenu);
   document.querySelectorAll("[data-gdd]").forEach(d => d.ontoggle = () => { gdOpen[d.dataset.gdd] = d.open });
   if ($("gdUrlLoad")) $("gdUrlLoad").onclick = gdUrlLoad;
   {
@@ -3439,7 +3589,7 @@ function render() {
   if (!AUD && !LEADER) dayApply();
   renderMain();
   document.querySelectorAll("#app > .panel.ops").forEach(e => e.remove());
-  if (!AUD && !LEADER && !(S.phase !== "draft" && S.view === "main")) { $("app").insertAdjacentHTML("beforeend", opsPanelHTML(true)); opsBind() }
+  if (!AUD && !LEADER && S.view !== "game" && !(S.phase !== "draft" && S.view === "main")) { $("app").insertAdjacentHTML("beforeend", opsPanelHTML(true)); opsBind() }
   try { if (!AUD && !LEADER) timerBind(); timerTick(); sfxWatch() } catch (e) { }
 }
 function renderMain() {
@@ -3451,6 +3601,7 @@ function renderMain() {
   else if (matchView) renderMatch();
   else if (gameView) renderGame();
   else S.phase !== "draft" ? renderSetup() : S.mode === "simul" ? renderSimul() : renderDraft();
+  if (!gameView) document.body.classList.remove("gd-menu-on");
   if (!AUD) bindResultButtons();
   if (!AUD) {
     $("headActions").insertAdjacentHTML("afterbegin", '<button class="more sm aud-btn" id="openAud" title="配信ではこの画面を共有してください">観客用画面を開く</button>');
