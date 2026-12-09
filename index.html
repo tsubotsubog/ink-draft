@@ -3080,6 +3080,537 @@
       justify-self: end
     }
 
+    /* 試合日 */
+    .gd-list {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px
+    }
+
+    .gd-list .chip {
+      display: inline-flex;
+      gap: 6px;
+      align-items: baseline;
+      font-size: 13px
+    }
+
+    .gd-list .chip small {
+      font-size: 11px;
+      opacity: .7
+    }
+
+    .gd-list .chip em {
+      font-style: normal;
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 800
+    }
+
+    .gd-list .chip.on {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg)
+    }
+
+    .gd-head {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 14px
+    }
+
+    .gd-team {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0
+    }
+
+    .gd-team:last-of-type {
+      justify-content: flex-end;
+      flex-direction: row-reverse
+    }
+
+    .gd-team .gdpt b {
+      font-family: var(--f-num);
+      font-size: 40px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums
+    }
+
+    .gd-team .gdpt small {
+      font-weight: 800;
+      color: var(--fg-3);
+      margin-left: 2px
+    }
+
+    .gd-team.win .gdpt b {
+      color: var(--accent)
+    }
+
+    .gd-vs {
+      font-weight: 900;
+      color: var(--fg-3);
+      letter-spacing: .1em
+    }
+
+    .gd-final {
+      grid-column: 1 / -1;
+      text-align: center;
+      margin: 4px 0 0;
+      font-weight: 900;
+      font-size: 18px;
+      color: var(--accent)
+    }
+
+    .gd-tc {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-weight: 800;
+      font-size: 13px;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .gd-tc.big {
+      font-size: 20px;
+      padding: 8px 18px
+    }
+
+    .gd-games {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px
+    }
+
+    .gd-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      opacity: .75
+    }
+
+    .gd-card.active,
+    .gd-card.done {
+      opacity: 1
+    }
+
+    .gd-card.active {
+      box-shadow: 0 0 0 2px var(--accent), 0 14px 30px -18px rgba(0, 0, 0, .35)
+    }
+
+    .gd-card header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--sumi);
+      color: #fff;
+      padding: 10px 14px;
+      border-bottom: 3px double var(--kin)
+    }
+
+    .gd-card header .no {
+      font-size: 12px;
+      font-weight: 800;
+      opacity: .8
+    }
+
+    .gd-card header b {
+      font-size: 17px
+    }
+
+    .gd-card header .ok {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--kin);
+      color: var(--sumi);
+      border-radius: 999px;
+      padding: 2px 8px
+    }
+
+    .gd-body {
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+      align-content: start
+    }
+
+    .gd-stage {
+      display: grid;
+      gap: 6px
+    }
+
+    .gd-stage img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 8px;
+      background: var(--surface-2)
+    }
+
+    .gd-stage b {
+      font-size: 17px;
+      text-align: center
+    }
+
+    .gd-stage.pop {
+      animation: gdPop .6s cubic-bezier(.2, 1.6, .4, 1) both
+    }
+
+    .gd-stage.land {
+      animation: gdPop .4s ease-out both
+    }
+
+    @keyframes gdPop {
+      from {
+        transform: scale(.7);
+        opacity: 0
+      }
+    }
+
+    .gd-reel {
+      display: grid;
+      gap: 6px;
+      text-align: center
+    }
+
+    .gd-reel img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 8px;
+      background: var(--surface-2);
+      filter: saturate(.6)
+    }
+
+    .gd-reel b {
+      font-size: 17px
+    }
+
+    .gd-input {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      flex-wrap: wrap
+    }
+
+    .gd-input label {
+      display: grid;
+      gap: 4px;
+      flex: 1 1 100px;
+      min-width: 0
+    }
+
+    .gd-input input {
+      font: inherit;
+      font-size: 20px;
+      font-weight: 800;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg);
+      width: 100%
+    }
+
+    .gd-res {
+      display: grid;
+      gap: 6px
+    }
+
+    .gd-score {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center
+    }
+
+    .gd-score>span:not(.vs) {
+      display: grid;
+      justify-items: center;
+      gap: 2px;
+      opacity: .6
+    }
+
+    .gd-score>span.win {
+      opacity: 1
+    }
+
+    .gd-score b {
+      font-family: var(--f-num);
+      font-size: 30px;
+      line-height: 1
+    }
+
+    .gd-score small {
+      font-weight: 800;
+      color: var(--fg-3)
+    }
+
+    .gd-score .vs {
+      color: var(--fg-3);
+      font-weight: 900
+    }
+
+    .gd-win {
+      margin: 0;
+      text-align: center;
+      font-weight: 900;
+      color: var(--accent)
+    }
+
+    .gd-win .hint {
+      color: var(--fg-3);
+      font-weight: 700;
+      margin-left: 4px
+    }
+
+    .gd-sheet {
+      font-size: 12px;
+      color: var(--fg-3);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    .gd-turn,
+    .gd-rulewin {
+      margin: 0;
+      font-weight: 800;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    .gd-by {
+      margin: 0;
+      text-align: center
+    }
+
+    .gd-stages {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 8px
+    }
+
+    .gd-sc {
+      font: inherit;
+      display: grid;
+      gap: 4px;
+      padding: 6px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--bg);
+      cursor: pointer;
+      text-align: center;
+      color: var(--fg)
+    }
+
+    .gd-sc img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 6px
+    }
+
+    .gd-sc b {
+      font-size: 12.5px;
+      line-height: 1.3
+    }
+
+    .gd-sc small {
+      font-size: 11px;
+      color: var(--fg-3)
+    }
+
+    .gd-sc:disabled {
+      cursor: default;
+      opacity: .45
+    }
+
+    .gd-sc:disabled img {
+      filter: grayscale(1)
+    }
+
+    .gd-sc.sel {
+      border: 2px solid var(--accent);
+      background: color-mix(in srgb, var(--accent) 8%, var(--surface))
+    }
+
+    .gd-act {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px
+    }
+
+    .gd-rules {
+      display: grid;
+      gap: 6px
+    }
+
+    .gd-rules>span {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px
+    }
+
+    .gd-rules select {
+      font: inherit;
+      font-weight: 700;
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg)
+    }
+
+    .gd-roul {
+      position: relative;
+      width: min(240px, 100%);
+      margin: 6px auto
+    }
+
+    .gd-roul .wheel {
+      display: block;
+      width: 100%;
+      height: auto
+    }
+
+    .gd-roul .ptr {
+      position: absolute;
+      left: 50%;
+      top: -6px;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 22px solid var(--accent);
+      z-index: 2;
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3))
+    }
+
+    .gd-wait {
+      margin: 10px 0;
+      text-align: center;
+      color: var(--fg-3);
+      font-weight: 700
+    }
+
+    .gd-thinking {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 20px 0
+    }
+
+    .gd-thinking span {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--fg-3);
+      animation: gdDot 1.2s ease-in-out infinite
+    }
+
+    .gd-thinking span:nth-child(2) {
+      animation-delay: .2s
+    }
+
+    .gd-thinking span:nth-child(3) {
+      animation-delay: .4s
+    }
+
+    @keyframes gdDot {
+      50% {
+        transform: translateY(-8px);
+        opacity: .5
+      }
+    }
+
+    .gd-pool {
+      margin-top: 18px
+    }
+
+    .gd-pool summary {
+      cursor: pointer;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: baseline
+    }
+
+    @media (max-width: 900px) {
+      .gd-games {
+        grid-template-columns: minmax(0, 1fr)
+      }
+
+      .gd-team .gdpt b {
+        font-size: 30px
+      }
+
+      .gd-tc.big {
+        font-size: 16px
+      }
+    }
+
+    /* 開催日の切り替え */
+    .dayseg {
+      display: inline-flex;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--sumi)
+    }
+
+    .dayseg button {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 12px;
+      background: transparent;
+      color: rgba(255, 255, 255, .65);
+      cursor: pointer;
+      white-space: nowrap
+    }
+
+    .dayseg button.on {
+      background: var(--kin);
+      color: var(--sumi)
+    }
+
+    .dayseg button.armed {
+      background: var(--accent);
+      color: #fff
+    }
+
+    .dayseg[hidden],
+    .tabs button[hidden] {
+      display: none
+    }
+
+    body.aud .dayseg {
+      display: none
+    }
+
     /* リーダー画面 */
     body.leader .tabs,
     body.leader .head-actions,
@@ -3827,9 +4358,11 @@
   <header class="site-head">
     <div class="wrap">
       <a class="brand" href="#top"><small>TEAM DRAFT</small><b>.inkドラフト甲子園</b></a>
+      <div class="dayseg" role="group" aria-label="開催日"><button id="day-draft" data-day="draft">ドラフト日</button><button
+          id="day-match" data-day="match">試合日</button></div>
       <div class="tabs" role="tablist" aria-label="進行状況"><button id="ph-stage">ステージ</button><button
           id="ph-setup">準備</button><button id="ph-draft">ドラフト</button><button id="ph-done">結果</button><button
-          id="ph-match">試合結果</button></div>
+          id="ph-game">試合</button><button id="ph-match">最終結果</button></div>
       <div class="head-actions" id="headActions"></div>
     </div>
   </header>
@@ -4079,7 +4612,7 @@
     function membersOf(ti) { return S.picks.filter(p => p.team === ti).map(p => S.pool.find(x => x.id === p.player)) }
     function available() { const t = new Set(S.picks.map(p => p.player)); return S.pool.filter(p => !t.has(p.id)) }
     function isDone() { return S.picks.length >= totalPicks() }
-    function setPhase(ph) { ["stage", "setup", "draft", "done", "match"].forEach(k => { const el = $("ph-" + k); el.className = k === ph ? "on" : ""; el.setAttribute("aria-selected", k === ph) }) }
+    function setPhase(ph) { ["stage", "setup", "draft", "done", "game", "match"].forEach(k => { const el = $("ph-" + k); el.className = k === ph ? "on" : ""; el.setAttribute("aria-selected", k === ph) }) }
     function setFacts(items) { $("facts").innerHTML = items.map(([n, l]) => `<div class="fact"><span class="n">${n}</span><span class="l">${l}</span></div>`).join("") }
     function ensureTeams() {
       while (S.setupTeams.length < S.teamCount) {
@@ -5532,12 +6065,27 @@
       let kind = "wait", title = "読み込み中…", text = "";
       if (L.err) { kind = "bad"; title = "通信できませんでした"; text = L.err }
       else if (st && !st.ok) { title = st.msg; text = "" }
+      else if (L.mp && L.mp.mine) { kind = "open"; title = "ステージ選択：" + L.mp.label; text = L.mp.choice ? `「${L.mp.choice.stage}」を選びました。発表をお待ちください。` : "下のステージから1つ選んで「このステージに決定」を押してください。" }
       else if (st && st.ended) { title = "ドラフトは終了しました"; text = "ご協力ありがとうございました。チームのメンバーは下のとおりです。この画面は閉じて大丈夫です。" }
       else if (st && !r) { title = "受付開始をお待ちください"; text = "運営が指名の受付を始めると、ここに選手が表示されます。この画面は開いたままで大丈夫です。" }
       else if (r && !r.mine) { title = r.label; text = "このチームは今回の指名はありません（メンバーがそろったか、指名が決まっています）。" }
       else if (r && !r.open) { title = r.label + " ・ 受付終了"; text = "指名を締め切りました。発表をお待ちください。" }
       else if (r) { kind = "open"; title = r.label + "を受付中"; text = st.nom ? "発表前なら、何度でも選び直せます。" : "下の一覧から選手を選んで「この選手を指名する」を押してください。" }
       lvSet("lvStatus", `<div class="lv-status ${kind}"><span class="dot"></span><div><b>${esc(title)}${kind === "open" ? '<span class="lv-tmr" id="lvTmr"></span>' : ""}</b>${text ? `<p>${esc(text)}</p>` : ""}</div></div>`);
+
+      /* 試合日：ステージ選択 */
+      const mp = L.mp && L.mp.mine ? L.mp : null;
+      lvSet("lvPick", mp && !mp.choice ? `<section class="panel"><div class="panel-head"><h2>ステージを選ぶ</h2></div>
+      <div class="gd-stages">${mp.options.map(o => `<button class="gd-sc ${o === L.msel ? "sel" : ""}" data-lvst="${esc(o)}"><img src="${stImg(o)}" alt=""><b>${esc(o)}</b></button>`).join("")}</div>
+      <div class="gd-act"><button class="more primary" id="lvStGo" ${L.msel && !L.busy ? "" : "disabled"}>${L.msel ? `「${esc(L.msel)}」に決定` : "ステージを選んでください"}</button></div></section>`
+        : mp && mp.choice ? `<section class="panel"><div class="panel-head"><h2>選んだステージ</h2></div>${gdStageHTML(mp.choice.stage)}</section>` : "");
+      document.querySelectorAll("[data-lvst]").forEach(b => b.onclick = () => { L.msel = b.dataset.lvst; L.memo.lvPick = null; lvRender() });
+      if ($("lvStGo")) $("lvStGo").onclick = async () => {
+        if (!L.msel || L.busy) return; L.busy = true; L.memo.lvPick = null; lvRender();
+        try { const r = await syncPost({ action: "mpick_do", t: LEADER, rid: mp.rid, stage: L.msel }); lvToast(r.ok ? "ステージを送りました" : r.msg) }
+        catch (e) { lvToast(e.message || "送信できませんでした") }
+        L.busy = false; await lvPickLoad();
+      };
 
       /* いまの指名 */
       const cur = st && st.ok && st.nom ? lvPlayer(st.nom) : null;
@@ -5577,6 +6125,11 @@
       if ($("lvClear")) $("lvClear").onclick = () => { L.sel = null; lvRender() };
       if ($("lvCancel")) $("lvCancel").onclick = () => lvSend("");
     }
+    async function lvPickLoad() {
+      try { const r = await syncPost({ action: "mpick", t: LEADER }); const before = JSON.stringify(L.mp || null); L.mp = r.pick || null; if (!L.mp || !L.mp.mine) L.msel = null; if (JSON.stringify(L.mp) !== before) { L.memo.lvPick = null; L.memo.lvStatus = null } }
+      catch (e) { }
+      lvRender();
+    }
     function lvTick() {
       const el = $("lvTmr"); if (!el) return;
       const t = L.tm; if (!t) { el.textContent = ""; return }
@@ -5586,11 +6139,13 @@
     }
     function leaderBoot() {
       setInterval(lvTick, 200);
+      setTimeout(lvPickLoad, 800); setInterval(() => { if (!document.hidden && !L.busy) lvPickLoad() }, 4000);
       document.body.classList.add("leader");
       document.title = ".inkドラフト甲子園 指名";
       $("headActions").innerHTML = "";
       $("app").innerHTML = `
     <div id="lvStatus"></div>
+    <div id="lvPick"></div>
     <div id="lvMine"></div>
     <section class="panel" id="lvTeamBox" hidden><div class="panel-head"><h2>チームのメンバー</h2></div><div id="lvTeam"></div></section>
     <section class="panel" id="lvListBox" hidden>
@@ -5923,7 +6478,8 @@
         ann: S.phase === "draft" && S.stage === "announce" ? `${S.round}-${S.attempt}` : "", annIdx: S.annIdx || 0,
         spin: sp.length ? Math.max(...sp) : 0,
         stg: S.stg ? `${S.stg.shown}:${S.stg.at}` : "", mr: S.mres ? `${S.mres.shown}:${S.mres.at}` : "",
-        done: S.phase === "draft" && (S.mode === "simul" ? S.stage === "done" : typeof isDone === "function" && isDone())
+        done: S.phase === "draft" && (S.mode === "simul" ? S.stage === "done" : typeof isDone === "function" && isDone()),
+        gd: (() => { const g = S.gd, m = g && g.m[g.cur]; if (!m) return ""; return [g.cur, m.g[0].spin ? m.g[0].spin.at : 0, m.roul ? m.roul.at : 0, m.g[1].revealAt || 0, m.g[2].revealAt || 0].join(":") })()
       };
       const prev = sfxPrev; sfxPrev = cur;
       sfxGate();
@@ -5938,20 +6494,351 @@
         if (mrLatest(S.mres) === 0) sfx("final", ST_SUSP + ST_SHUF1 - (now - S.mres.at)); else sfx("reveal", ST_SHUF - (now - S.mres.at));
       }
       if (cur.done && !prev.done) sfx("done");
+      if (cur.gd && cur.gd !== prev.gd && S.gd) {
+        const m = S.gd.m[S.gd.cur], p = (prev.gd || "").split(":"), c = cur.gd.split(":");
+        if (p[0] === c[0]) {
+          if (c[1] !== p[1] && now - m.g[0].spin.at < 1500) sfx("spin", GD_SLOT_MS - (now - m.g[0].spin.at));
+          if (c[2] !== p[2] && now - m.roul.at < 1500) sfx("spin", GD_ROUL_MS - (now - m.roul.at));
+          if ((c[3] !== p[3] && +c[3]) || (c[4] !== p[4] && +c[4])) sfx("open");
+        }
+      }
+    }
+
+    /* =====================================================================
+     * 試合日：総当たりの各対戦を3試合で進める
+     *  第1試合 エリア固定：投票上位8ステージからスロットで決める
+     *  第2試合 アサリ固定：第1試合で負けたチームが選ぶ（第1試合のステージを除く）
+     *  第3試合 ルールランダム：両チームが指定したルールのうち、ルーレットで決まった方。選ばれなかったチームがステージを選ぶ（第1・2試合のステージを除く）
+     *  カウントを入れると勝敗と得点を出し、「試合結果」シートの対戦表へ書き込む
+     * ===================================================================== */
+    const GD_RULES = ["エリア", "ホコ", "ヤグラ", "アサリ"];
+    const GD_GAMES = [{ n: "第1試合", rule: "エリア", key: "area" }, { n: "第2試合", rule: "アサリ", key: "asari" }, { n: "第3試合", rule: "ルールランダム", key: "random" }];
+    const GD_SLOT_MS = 6000, GD_ROUL_MS = 7000, GD_REVEAL_MS = 1500;
+    let gdGen = 0, gdSent = undefined, gdPolling = false;
+    const gdEdit = {};                 // 運営が入力中のカウント（描き直しで消えないように）
+    const gdSel = {};                  // 運営がステージ選択で押したステージ
+
+    function gdTeams() {
+      if (S.teams && S.teams.length && S.phase === "draft")
+        return S.teams.map((t, i) => ({ name: t.name, color: COLORS[t.color], members: [t.captain, ...membersOf(i)].filter(Boolean) }));
+      const roster = currentPlayers();
+      const src = (standings && standings.length ? standings : (S.mres && S.mres.top) || []);
+      return src.map((x, i) => ({ name: x.team, color: COLORS[i % COLORS.length], members: (x.members || []).map(n => roster.find(p => p.name === n)).filter(Boolean) }));
+    }
+    function gdPoolFromVote() {
+      const top = S.stg && S.stg.top && S.stg.top.length ? S.stg.top : stageRanking(stageVotes(currentPlayers()).votes, 8);
+      return top.slice(0, 8).map(x => x.name);
+    }
+    function gdStarted(m) { return m.g.some(x => x.stage || x.done) || !!(m.roul && m.roul.at) }
+    function gdData() {
+      if (!S.gd) S.gd = { cur: 0, rules: {}, m: [], pool: [] };
+      const g = S.gd;
+      if (!AUD && !LEADER) {
+        const names = gdTeams().map(t => t.name), key = names.join("\u0001");
+        if (names.length >= 2 && g.key !== key && !g.m.some(gdStarted)) {
+          g.key = key; g.m = []; g.cur = 0;
+          for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) g.m.push({ a: names[i], b: names[j], g: [{}, {}, {}], rr: {} });
+          save();
+        }
+        if (!g.pool.length) { const p = gdPoolFromVote(); if (p.length) { g.pool = p; save() } }
+      }
+      return g;
+    }
+    function gdTeam(name) { return gdTeams().find(t => t.name === name) || { name, color: { bg: "var(--sumi)", fg: "#fff" }, members: [] } }
+    function gdBonus(name, key) { return gdTeam(name).members.reduce((a, p) => a + (Number(p && p.pts && p.pts[key]) || 0), 0) }
+    function gdSide(m, s) { return s === "a" ? m.a : m.b }
+    function gdOther(s) { return s === "a" ? "b" : "a" }
+    function gdSpinning(x) { return !!(x.spin && Date.now() - x.spin.at < GD_SLOT_MS) }
+    function gdRolling(m) { return !!(m.roul && Date.now() - m.roul.at < GD_ROUL_MS) }
+    function gdRevealing(x) { return !!(x.revealAt && Date.now() - x.revealAt < GD_REVEAL_MS) }
+    /* 第2・第3試合でステージを選ぶチーム（'a' / 'b'）。まだ決まらないときは null */
+    function gdPicker(m, k) {
+      if (k === 1) return m.g[0].done ? gdOther(m.g[0].win) : null;
+      if (k === 2) return m.roul && m.roul.win && !gdRolling(m) ? gdOther(m.roul.win) : null;
+      return null;
+    }
+    function gdRule(m, k) { return k < 2 ? GD_GAMES[k].rule : m.roul && m.roul.win && !gdRolling(m) ? m.rr[m.roul.win] : "ルールランダム" }
+    function gdOptions(m, k) { const used = m.g.slice(0, k).map(x => x.stage).filter(Boolean); return S.gd.pool.filter(s => !used.includes(s)) }
+    function gdPickActive(m, k) { return k > 0 && !m.g[k].stage && gdPicker(m, k) && (k === 1 || m.g[1].done) }
+    function gdPoints(m, k, s) { const x = m.g[k]; if (!x.done) return null; return (Number(s === "a" ? x.ca : x.cb) || 0) + (x.win === s ? gdBonus(gdSide(m, s), GD_GAMES[k].key) : 0) }
+    function gdTotal(m, s) { return m.g.reduce((a, x, k) => a + (gdPoints(m, k, s) || 0), 0) }
+    function gdDone(m) { return m.g.every(x => x.done) }
+    function gdRemote() { return canSync() && S.rm && S.rm.tokens && S.rm.ready }
+
+    /* ---------- 操作 ---------- */
+    function gdSpinStage() {
+      const g = S.gd, m = g.m[g.cur], x = m.g[0];
+      if (x.stage || !g.pool.length) return;
+      const st = g.pool[Math.floor(Math.random() * g.pool.length)];
+      x.stage = st; x.spin = { at: matchMedia("(prefers-reduced-motion: reduce)").matches ? Date.now() - GD_SLOT_MS : Date.now() };
+      save(); render();
+    }
+    function gdChoose(k, stage, by) {
+      const g = S.gd, m = g.m[g.cur], x = m.g[k];
+      if (x.stage || !gdOptions(m, k).includes(stage)) return;
+      x.stage = stage; x.by = by; x.revealAt = Date.now();
+      delete gdSel[g.cur + "-" + k];
+      save(); render();
+    }
+    function gdRoulette() {
+      const g = S.gd, m = g.m[g.cur];
+      if (m.roul || !m.rr.a || !m.rr.b) return;
+      m.roul = { at: Date.now(), win: Math.random() < .5 ? "a" : "b", jit: Math.round(Math.random() * 100 - 50) };
+      save(); render();
+    }
+    async function gdConfirm(k) {
+      const g = S.gd, ci = g.cur, m = g.m[ci], x = m.g[k], key = ci + "-" + k;
+      const e = gdEdit[key] || {};
+      const ca = Number(e.ca ?? x.ca), cb = Number(e.cb ?? x.cb);
+      const okN = v => Number.isInteger(v) && v >= 0 && v <= 100;
+      if (!okN(ca) || !okN(cb)) { alertBox("カウントは0〜100の数字で入れてください。"); return }
+      if (ca === cb) { alertBox("カウントが同じです。勝ったチームのカウントが多くなるように入れてください。"); return }
+      x.ca = ca; x.cb = cb; x.win = ca > cb ? "a" : "b"; x.done = true; x.sheet = canSync() ? "busy" : REH ? "reh" : "off";
+      delete gdEdit[key];
+      save(); render();
+      if (x.sheet === "busy") gdWrite(ci, k);
+    }
+    async function gdWrite(ci, k) {
+      const m = S.gd.m[ci], x = m.g[k];
+      x.sheet = "busy"; save(); render();
+      try { await syncPost({ action: "match_write", a: m.a, b: m.b, game: k + 1, ca: x.ca, cb: x.cb }); x.sheet = "ok"; x.sheetErr = "" }
+      catch (e) { x.sheet = "err"; x.sheetErr = e.message }
+      save(); render();
+    }
+    function gdUnlock(k) {
+      const g = S.gd, m = g.m[g.cur], x = m.g[k];
+      if (k < 2 && (m.g[k + 1].stage || (k === 1 && m.roul))) { alertBox("次の試合が始まっているため、修正できません。"); return }
+      x.done = false; gdEdit[g.cur + "-" + k] = { ca: x.ca, cb: x.cb }; save(); render();
+    }
+
+    /* ---------- リーダーのスマホからのステージ選択 ---------- */
+    function gdDesiredPick() {
+      const g = S.gd; if (!g || !g.m.length) return null;
+      const m = g.m[g.cur]; if (!m) return null;
+      for (const k of [1, 2]) if (gdPickActive(m, k)) {
+        return { rid: `${g.cur}-${k}`, team: gdSide(m, gdPicker(m, k)), label: `${m.a} vs ${m.b}　${GD_GAMES[k].n}（${gdRule(m, k)}）`, options: gdOptions(m, k), open: true, k };
+      }
+      return null;
+    }
+    async function gdSyncPick() {
+      if (AUD || LEADER || !gdRemote() || gdPolling) return;
+      gdPolling = true;
+      try {
+        const want = gdDesiredPick();
+        const sig = want ? JSON.stringify(want) : "";
+        if (sig !== gdSent) {
+          await syncPost({ action: "mpick_set", pick: want });
+          gdSent = sig;
+        } else if (want) {
+          const r = await syncPost({ action: "mpick_get" });
+          const pk = r.pick;
+          if (pk && pk.rid === want.rid && pk.choice && pk.choice.stage) gdChoose(want.k, pk.choice.stage, "leader");
+        }
+      } catch (e) { }
+      gdPolling = false;
+    }
+    setInterval(gdSyncPick, 3000);
+
+    /* ---------- 画面 ---------- */
+    function gdChip(name, big) { const c = gdTeam(name).color; return `<span class="gd-tc ${big ? "big" : ""}" style="background:${c.bg};color:${c.fg}">${esc(name)}</span>` }
+    function gdStageHTML(name, cls) { return `<span class="gd-stage ${cls || ""}"><img src="${stImg(name)}" alt=""><b>${esc(name)}</b></span>` }
+    function gdCountHTML(m, k) {
+      const g = S.gd, x = m.g[k], key = g.cur + "-" + k, e = gdEdit[key] || {};
+      if (x.done) {
+        const pa = gdPoints(m, k, "a"), pb = gdPoints(m, k, "b");
+        const sheet = { ok: "シートに反映しました", busy: "シートに書き込み中…", err: "シートに書き込めませんでした", reh: "リハーサル中のためシートには書き込みません", off: "" }[x.sheet || "off"];
+        return `<div class="gd-res">
+      <div class="gd-score"><span class="${x.win === "a" ? "win" : ""}">${gdChip(m.a)}<b>${x.ca}</b><small>${pa}点</small></span><span class="vs">-</span><span class="${x.win === "b" ? "win" : ""}">${gdChip(m.b)}<b>${x.cb}</b><small>${pb}点</small></span></div>
+      <p class="gd-win">${esc(gdSide(m, x.win))} の勝ち<span class="hint">（勝利ボーナス +${gdBonus(gdSide(m, x.win), GD_GAMES[k].key)}点）</span></p>
+      ${AUD ? "" : `<div class="gd-sheet ${x.sheet === "err" ? "bad" : ""}">${esc(sheet)}${x.sheet === "err" ? `：${esc(x.sheetErr || "")} <button class="more sm" data-gdretry="${k}">もう一度書き込む</button>` : ""}
+        <button class="linkbtn" data-gdfix="${k}">修正する</button></div>`}
+    </div>`;
+      }
+      if (AUD) return `<p class="gd-wait">試合中…</p>`;
+      return `<div class="gd-input">
+    <label>${gdChip(m.a)}<input type="number" min="0" max="100" inputmode="numeric" data-gdc="a" data-gdk="${k}" value="${esc(e.ca ?? "")}" aria-label="${esc(m.a)}のカウント"></label>
+    <label>${gdChip(m.b)}<input type="number" min="0" max="100" inputmode="numeric" data-gdc="b" data-gdk="${k}" value="${esc(e.cb ?? "")}" aria-label="${esc(m.b)}のカウント"></label>
+    <button class="more primary sm" data-gdok="${k}">結果を確定</button></div><p class="hint">カウントを入れて確定すると、勝敗と得点を出して「試合結果」シートに書き込みます。</p>`;
+    }
+    function gdPickHTML(m, k) {
+      const g = S.gd, side = gdPicker(m, k), team = gdSide(m, side), opts = gdOptions(m, k), sel = gdSel[g.cur + "-" + k];
+      const head = `<p class="gd-turn">${gdChip(team)} がステージを選びます${gdRemote() ? '<span class="hint">（リーダーのスマホからも選べます）</span>' : ""}</p>`;
+      if (AUD) return head + `<div class="gd-thinking"><span></span><span></span><span></span></div>`;
+      return head + `<div class="gd-stages">${S.gd.pool.map(s => {
+        const ok = opts.includes(s);
+        return `<button class="gd-sc ${s === sel ? "sel" : ""}" ${ok ? `data-gdpick="${esc(s)}" data-gdk="${k}"` : "disabled"}><img src="${stImg(s)}" alt=""><b>${esc(s)}</b>${ok ? "" : "<small>使用済み</small>"}</button>`;
+      }).join("")}</div>
+  <div class="gd-act"><button class="more primary sm" data-gddecide="${k}" ${sel ? "" : "disabled"}>${sel ? `「${esc(sel)}」に決定` : "ステージを選んでください"}</button></div>`;
+    }
+    function gdRouletteHTML(m) {
+      const ca = gdTeam(m.a).color, cb = gdTeam(m.b).color;
+      const r = m.roul, deg = r ? gdRoulDeg(r) : 0;
+      const lab = (s, ang) => { const rad = (ang - 90) * Math.PI / 180, x = 100 + 52 * Math.cos(rad), y = 100 + 52 * Math.sin(rad); return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="${s === "a" ? ca.fg : cb.fg}" font-weight="900" font-size="13">${esc(gdSide(m, s)).slice(0, 8)}</text><text x="${x.toFixed(1)}" y="${(y + 16).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="${s === "a" ? ca.fg : cb.fg}" font-weight="700" font-size="11">${esc(m.rr[s] || "")}</text>` };
+      return `<div class="gd-roul"><span class="ptr" aria-hidden="true"></span>
+    <svg viewBox="0 0 200 200" class="wheel" data-deg="${deg}" style="transform:rotate(${r && !gdRolling(m) ? deg : 0}deg)" role="img" aria-label="ルーレット">
+      <path d="M100 100 L100 6 A94 94 0 0 1 100 194 Z" fill="${ca.bg}"/><path d="M100 100 L100 194 A94 94 0 0 1 100 6 Z" fill="${cb.bg}"/>
+      ${lab("a", 90)}${lab("b", 270)}<circle cx="100" cy="100" r="94" fill="none" stroke="var(--line)" stroke-width="3"/><circle cx="100" cy="100" r="12" fill="var(--surface)" stroke="var(--line)" stroke-width="3"/>
+    </svg></div>`;
+    }
+    function gdRoulDeg(r) { const target = (r.win === "a" ? 90 : 270) + (r.jit || 0); return 360 * 7 + (360 - target) }
+    function gdCardHTML(m, k) {
+      const g = S.gd, x = m.g[k], G = GD_GAMES[k];
+      let body = "";
+      if (k === 0) {
+        if (!x.stage) body = AUD ? `<p class="gd-wait">ステージ抽選を待っています</p>` : `<div class="gd-act"><button class="more primary" id="gdSpin" ${g.pool.length ? "" : "disabled"}>ステージをスロットで決める</button></div><p class="hint">投票上位8ステージ（${g.pool.length}）から1つ選びます。</p>`;
+        else if (gdSpinning(x)) body = `<div class="gd-reel" data-reel="${x.spin.at}" data-final="${esc(x.stage)}"><img alt=""><b></b></div>`;
+        else body = gdStageHTML(x.stage, "land") + gdCountHTML(m, k);
+      } else if (k === 1) {
+        if (!m.g[0].done) body = `<p class="gd-wait">第1試合の結果を待っています</p>`;
+        else if (!x.stage) body = gdPickHTML(m, k);
+        else body = gdStageHTML(x.stage, gdRevealing(x) ? "pop" : "") + `<p class="hint gd-by">${esc(gdSide(m, gdPicker(m, k)))} が選択${x.by === "leader" ? "（リーダー）" : ""}</p>` + gdCountHTML(m, k);
+      } else {
+        const ruleSel = s => AUD ? `<b>${esc(m.rr[s] || "未定")}</b>` : `<select data-gdrule="${s}" ${m.roul ? "disabled" : ""} aria-label="${esc(gdSide(m, s))}の指定ルール"><option value="">ルールを選ぶ</option>${GD_RULES.map(r => `<option ${m.rr[s] === r ? "selected" : ""}>${r}</option>`).join("")}</select>`;
+        const rules = `<div class="gd-rules"><span>${gdChip(m.a)}${ruleSel("a")}</span><span>${gdChip(m.b)}${ruleSel("b")}</span></div>`;
+        if (!m.roul) {
+          body = rules + (AUD ? `<p class="gd-wait">ルーレットを待っています</p>` : `<div class="gd-act"><button class="more primary" id="gdRoul" ${m.rr.a && m.rr.b && m.g[1].done ? "" : "disabled"}>ルーレットでルールを決める</button></div>
+        <p class="hint">${m.g[1].done ? "両チームの指定ルールを選んでから回してください。" : "第2試合が終わると回せます。"}止まったチームのルールで戦い、もう一方のチームがステージを選びます。</p>`);
+        } else if (gdRolling(m)) body = rules + gdRouletteHTML(m);
+        else {
+          const head = `<p class="gd-rulewin">${gdChip(gdSide(m, m.roul.win))} の <b>${esc(m.rr[m.roul.win])}</b> に決定</p>`;
+          body = rules + (x.stage ? head + gdStageHTML(x.stage, gdRevealing(x) ? "pop" : "") + `<p class="hint gd-by">${esc(gdSide(m, gdPicker(m, k)))} が選択${x.by === "leader" ? "（リーダー）" : ""}</p>` + gdCountHTML(m, k)
+            : gdRouletteHTML(m) + head + gdPickHTML(m, k));
+        }
+      }
+      const active = !x.done && (k === 0 || m.g[k - 1].done);
+      return `<article class="gd-card ${x.done ? "done" : ""} ${active ? "active" : ""}">
+    <header><span class="no">${G.n}</span><b>${esc(gdRule(m, k))}</b>${x.done ? '<span class="ok">終了</span>' : ""}</header>
+    <div class="gd-body">${body}</div></article>`;
+    }
+    function renderGame() {
+      setPhase("game");
+      gdGen++;
+      const g = gdData(), m = g.m[g.cur];
+      $("heroEyebrow").textContent = "MATCH DAY";
+      const doneN = g.m.filter(gdDone).length;
+      $("headActions").innerHTML = "";
+      if (!m) {
+        $("heroTitle").textContent = "試合";
+        $("heroSub").textContent = "";
+        setFacts([]);
+        $("app").innerHTML = `<section class="panel"><div class="panel-head"><h2>試合</h2></div><p class="note">${AUD ? "まもなく試合が始まります。" : "対戦するチームがまだありません。ドラフトを終えるか、スプレッドシートの「試合結果」シートにチームを入れてから読み込んでください。"}</p>
+      ${AUD ? "" : '<div class="gd-act"><button class="more" id="gdReload">スプレッドシートから読み込む</button></div>'}</section>`;
+        if ($("gdReload")) $("gdReload").onclick = loadRoster;
+        return;
+      }
+      $("heroTitle").innerHTML = `第${g.cur + 1}戦　${esc(m.a)} <em>vs</em> ${esc(m.b)}`;
+      $("heroSub").textContent = "第1試合はエリア（ステージはスロット）、第2試合はアサリ（負けたチームが選択）、第3試合はルーレットで決まったルール（選ばれなかったチームが選択）。";
+      setFacts([[`${g.cur + 1} / ${g.m.length}`, "対戦"], [doneN, "対戦が終了"], [g.pool.length, "ステージ候補"]]);
+      const ta = gdTotal(m, "a"), tb = gdTotal(m, "b"), fin = gdDone(m);
+      const list = AUD ? "" : `<nav class="gd-list" aria-label="対戦の一覧">${g.m.map((x, i) => `<button class="chip ${i === g.cur ? "on" : ""}" data-gdm="${i}" aria-pressed="${i === g.cur}">
+      <small>第${i + 1}戦</small>${esc(x.a)} vs ${esc(x.b)}<em>${gdDone(x) ? "終了" : gdStarted(x) ? `${x.g.filter(y => y.done).length}/3` : ""}</em></button>`).join("")}</nav>`;
+      const head = `<section class="gd-head">
+    <div class="gd-team ${fin && ta > tb ? "win" : ""}">${gdChip(m.a, true)}<span class="gdpt"><b>${ta}</b><small>点</small></span></div>
+    <span class="gd-vs">${fin ? (ta === tb ? "引き分け" : "最終") : "VS"}</span>
+    <div class="gd-team ${fin && tb > ta ? "win" : ""}">${gdChip(m.b, true)}<span class="gdpt"><b>${tb}</b><small>点</small></span></div>
+    ${fin ? `<p class="gd-final">${ta === tb ? "同点" : `${esc(ta > tb ? m.a : m.b)} の勝利`}</p>` : ""}
+  </section>`;
+      const pool = AUD ? "" : `<details class="panel gd-pool"><summary><b>ステージ候補</b><span class="hint">${g.pool.map(esc).join("・") || "まだありません"}</span></summary>
+    <p class="hint">ステージ投票の上位8ステージです。投票結果が変わったときは取り直せます（終わった試合のステージは変わりません）。</p>
+    <div class="gd-act"><button class="more sm" id="gdPoolRe">投票結果から取り直す</button></div></details>`;
+      const next = !AUD && fin && g.cur < g.m.length - 1 ? `<div class="gd-act"><button class="more primary" id="gdNext">次の対戦へ（第${g.cur + 2}戦 ${esc(g.m[g.cur + 1].a)} vs ${esc(g.m[g.cur + 1].b)}）</button></div>` : "";
+      $("app").innerHTML = `${list}${head}<section class="gd-games">${[0, 1, 2].map(k => gdCardHTML(m, k)).join("")}</section>${next}${pool}`;
+      gdBind(); gdAnimate();
+    }
+    function gdBind() {
+      if (AUD) return;
+      const g = S.gd;
+      document.querySelectorAll("[data-gdm]").forEach(b => b.onclick = () => { g.cur = +b.dataset.gdm; save(); render() });
+      if ($("gdSpin")) $("gdSpin").onclick = gdSpinStage;
+      if ($("gdRoul")) $("gdRoul").onclick = gdRoulette;
+      if ($("gdNext")) $("gdNext").onclick = () => { g.cur++; save(); render(); window.scrollTo({ top: 0 }) };
+      if ($("gdPoolRe")) $("gdPoolRe").onclick = () => { const p = gdPoolFromVote(); if (p.length) { g.pool = p; save(); render() } };
+      document.querySelectorAll("[data-gdpick]").forEach(b => b.onclick = () => { gdSel[g.cur + "-" + b.dataset.gdk] = b.dataset.gdpick; render() });
+      document.querySelectorAll("[data-gddecide]").forEach(b => b.onclick = () => { const k = +b.dataset.gddecide, s = gdSel[g.cur + "-" + k]; if (s) gdChoose(k, s, "op") });
+      document.querySelectorAll("[data-gdrule]").forEach(el => el.onchange = () => { const m = g.m[g.cur]; m.rr[el.dataset.gdrule] = el.value; if (el.value) g.rules[gdSide(m, el.dataset.gdrule)] = el.value; save(); render() });
+      document.querySelectorAll("[data-gdc]").forEach(el => el.oninput = () => { const key = g.cur + "-" + el.dataset.gdk; gdEdit[key] = gdEdit[key] || {}; gdEdit[key]["c" + el.dataset.gdc] = el.value });
+      document.querySelectorAll("[data-gdok]").forEach(b => b.onclick = () => gdConfirm(+b.dataset.gdok));
+      document.querySelectorAll("[data-gdfix]").forEach(b => b.onclick = () => gdUnlock(+b.dataset.gdfix));
+      document.querySelectorAll("[data-gdretry]").forEach(b => b.onclick = () => gdWrite(g.cur, +b.dataset.gdretry));
+      /* 指定ルールの初期値：そのチームが前に指定したルール */
+      const m = g.m[g.cur];
+      if (m && !m.roul) ["a", "b"].forEach(s => { if (!m.rr[s] && g.rules[gdSide(m, s)]) { m.rr[s] = g.rules[gdSide(m, s)]; save(); const el = document.querySelector(`[data-gdrule="${s}"]`); if (el) el.value = m.rr[s] } });
+    }
+    /* スロットとルーレットの動き（途中で描き直しても経過時間から続ける） */
+    function gdAnimate() {
+      const gen = gdGen, g = S.gd, m = g.m[g.cur];
+      const reel = document.querySelector(".gd-reel");
+      if (reel) {
+        const at = +reel.dataset.reel, fin = reel.dataset.final, img = reel.querySelector("img"), nm = reel.querySelector("b");
+        const names = g.pool.length > 1 ? g.pool : ST_NAMES;
+        let last = "";
+        const tick = () => {
+          if (gen !== gdGen) return;
+          const t = Date.now() - at;
+          if (t >= GD_SLOT_MS) { render(); return }
+          let n, guard = 0; do { n = names[Math.floor(Math.random() * names.length)] } while (n === last && guard++ < 10);
+          last = n; img.src = stImg(n); nm.textContent = n;
+          setTimeout(tick, 50 + 330 * Math.pow(t / GD_SLOT_MS, 2.2));
+        };
+        tick();
+      }
+      const wheel = document.querySelector(".gd-roul .wheel");
+      if (wheel && m && m.roul && gdRolling(m)) {
+        const deg = +wheel.dataset.deg, t = Date.now() - m.roul.at;
+        const an = wheel.animate([{ transform: "rotate(0deg)" }, { transform: `rotate(${deg}deg)` }], { duration: GD_ROUL_MS, easing: "cubic-bezier(.15,.65,.12,1)", fill: "forwards" });
+        an.currentTime = t;
+        setTimeout(() => { if (gen === gdGen) render() }, GD_ROUL_MS - t + 80);
+      }
+      for (const k of [1, 2]) { const x = m && m.g[k]; if (x && gdRevealing(x)) setTimeout(() => { if (gen === gdGen) render() }, GD_REVEAL_MS - (Date.now() - x.revealAt) + 60) }
+    }
+
+
+    /* ===== 開催日の切り替え：ドラフト日（ステージ・準備・ドラフト・結果）と試合日（試合・最終結果） ===== */
+    const DAY_TABS = { draft: ["stage", "setup", "draft", "done"], match: ["game", "match"] };
+    let dayArmed = null, dayArmT = 0;
+    function curDay() { if (!S.day) S.day = S.view === "game" || S.view === "match" ? "match" : "draft"; return S.day }
+    function dayApply() {
+      const d = curDay();
+      if (d === "match" && S.view !== "game" && S.view !== "match") S.view = "game";
+      if (d === "draft" && (S.view === "game" || S.view === "match")) S.view = S.phase === "draft" ? "main" : "stage";
+      ["stage", "setup", "draft", "done", "game", "match"].forEach(k => { const el = $("ph-" + k); if (el) el.hidden = !DAY_TABS[d].includes(k) });
+      ["draft", "match"].forEach(k => {
+        const b = $("day-" + k); if (!b) return;
+        b.className = (k === d ? "on" : "") + (dayArmed === k ? " armed" : "");
+        b.setAttribute("aria-pressed", k === d);
+        b.textContent = dayArmed === k ? `もう一度押すと${k === "draft" ? "ドラフト日" : "試合日"}へ` : k === "draft" ? "ドラフト日" : "試合日";
+      });
+    }
+    function dayBind() {
+      ["draft", "match"].forEach(k => {
+        const b = $("day-" + k); if (!b) return;
+        if (AUD || LEADER) { b.parentElement.hidden = true; return }
+        b.onclick = () => {
+          if (curDay() === k) return;
+          if (S.view === "stage" && stBusy(stageData())) return;
+          if (S.view === "match" && mrBusy(mrData())) return;
+          if (dayArmed !== k) { dayArmed = k; clearTimeout(dayArmT); dayArmT = setTimeout(() => { dayArmed = null; dayApply() }, 3000); dayApply(); return }
+          dayArmed = null; clearTimeout(dayArmT);
+          S.day = k; S.view = k === "match" ? "game" : (S.phase === "draft" ? "main" : "stage");
+          save(); render(); window.scrollTo({ top: 0 });
+        };
+      });
     }
 
     function render() {
+      if (!AUD && !LEADER) dayApply();
       renderMain();
       if (!AUD && !LEADER && !(S.phase !== "draft" && S.view === "main")) { $("app").insertAdjacentHTML("beforeend", opsPanelHTML(true)); opsBind() }
       try { if (!AUD && !LEADER) timerBind(); timerTick(); sfxWatch() } catch (e) { }
     }
     function renderMain() {
       stGen++;
-      const stageView = S.view === "stage", matchView = S.view === "match";
-      document.body.classList.toggle("drafting", stageView || matchView || S.phase === "draft");
-      document.body.classList.toggle("staging", stageView || matchView);
+      const stageView = S.view === "stage", matchView = S.view === "match", gameView = S.view === "game";
+      document.body.classList.toggle("drafting", stageView || matchView || gameView || S.phase === "draft");
+      document.body.classList.toggle("staging", stageView || matchView || gameView);
       if (stageView) renderStage();
       else if (matchView) renderMatch();
+      else if (gameView) renderGame();
       else S.phase !== "draft" ? renderSetup() : S.mode === "simul" ? renderSimul() : renderDraft();
       if (!AUD) bindResultButtons();
       if (!AUD) {
@@ -5966,11 +6853,11 @@
     if (S.view === undefined) S.view = S.phase === "draft" ? "main" : "stage";
     if (!S.stg) S.stg = { shown: 0, at: 0 };
     /* 上のタブ：ステージ ⇔ 準備・ドラフト・結果（観客用画面では押せない） */
-    ["stage", "setup", "draft", "done", "match"].forEach(k => {
+    ["stage", "setup", "draft", "done", "game", "match"].forEach(k => {
       const el = $("ph-" + k);
       if (AUD) { el.disabled = true; return }
       el.onclick = () => {
-        const v = k === "stage" ? "stage" : k === "match" ? "match" : "main";
+        const v = k === "stage" ? "stage" : k === "match" ? "match" : k === "game" ? "game" : "main";
         if (S.view === v) return;
         if (S.view === "stage" && stBusy(stageData())) return;
         if (S.view === "match" && mrBusy(mrData())) return;
@@ -6006,6 +6893,7 @@
       setInterval(pull, 300);
     }
     rehBoot();
+    dayBind();
     opGate();
     if (LEADER) leaderBoot();
     else { render(); loadRoster(); rmStart() }
