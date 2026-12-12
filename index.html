@@ -948,7 +948,7 @@ let rosterState = { kind: "loading", msg: "スプレッドシートから選手�
 let resetArmed = false, lastPick = null, toastMsg = "", openPR = new Set();
 
 function load() { try { const v = localStorage.getItem(KEY); return v ? JSON.parse(v) : null } catch (e) { return null } }
-function save() { if (AUD || LEADER) return; S._t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { } if (typeof backupMark === "function") backupMark(); if (typeof audPush === "function") audPush() }
+function save() { if (AUD || LEADER) return; try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { } if (typeof backupMark === "function") backupMark() }
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = id => document.getElementById(id);
 const safeSrc = u => /^(data:image\/|https:\/\/)/.test(u || "") ? u : "";
@@ -2893,7 +2893,7 @@ function opLock(msg) {
         if (!r.ok) { $("opLockMsg").textContent = "パスワードが違います。"; $("opLockGo").disabled = false; return }
         try { localStorage.setItem(PW_KEY, pw) } catch (er) { }
         opAuth.set = !!r.set; opUnlock();
-        if (S.rm) { S.rm.lost = false } rmView.err = ""; bkView.err = ""; render(); audPush(true);
+        if (S.rm) { S.rm.lost = false } rmView.err = ""; bkView.err = ""; render();
       } catch (er) { $("opLockMsg").textContent = "スプレッドシートと通信できませんでした。少し待ってからもう一度お試しください。"; $("opLockGo").disabled = false }
     };
   }
@@ -2933,10 +2933,6 @@ function opsPanelHTML(fold) {
       <div class="seg">${REH ? '<button class="more sm" id="rehClear">リハーサルの記録を消す</button><button class="more sm primary" id="rehToggle">本番に戻る</button>' : '<button class="more sm" id="rehToggle">リハーサルを始める</button>'}</div>
     </div>
     <div class="ops-row">
-      <div><p class="h4">観客用画面の中継（OBSのブラウザソース用）</p><p class="hint" id="audRelayStatus">${audRelayText()}</p></div>
-      <div class="seg">${canSync() ? '<button class="more sm" id="audResend">いま送り直す</button>' : ""}</div>
-    </div>
-    <div class="ops-row">
       <div><p class="h4">途中経過の控え</p><p class="hint" id="bkStatus">${bkStatusText()}</p>${found}</div>
       <div class="seg">${canSync() ? `<button class="more sm" id="bkNow">いま保存</button><button class="more sm" id="bkCheck" ${bkView.loading ? "disabled" : ""}>${bkView.loading ? "確認中…" : "控えを確認"}</button>` : ""}</div>
     </div>
@@ -2949,7 +2945,6 @@ function opsBind() {
     if (!e.currentTarget.classList.contains("armed")) { e.currentTarget.classList.add("armed"); e.currentTarget.textContent = "もう一度押すと消します"; return }
     try { localStorage.removeItem(KEY) } catch (er) { } location.reload();
   };
-  if ($("audResend")) $("audResend").onclick = () => audPush(true);
   if ($("bkNow")) $("bkNow").onclick = () => { bkDirty = true; backupPush(true) };
   if ($("bkCheck")) $("bkCheck").onclick = backupCheck;
   if ($("bkRestore")) $("bkRestore").onclick = backupRestore;
@@ -3738,86 +3733,13 @@ if (AUD) {
   const pull = () => {
     let v = null; try { v = localStorage.getItem(KEY) } catch (e) { return }
     if (!v || v === raw) return;
-    raw = v; let n; try { n = JSON.parse(v) } catch (e) { return }
-    if ((n._t || 0) < audShownT) return;           // 中継で受け取った新しい表示を、古い保存で戻さない
-    S = n; audShownT = n._t || 0; render(); audFit();
+    raw = v; try { S = JSON.parse(v) } catch (e) { return }
+    render(); audFit();
   };
-  audShownT = (S && S._t) || 0;
-  audRelayBoot();
   addEventListener("storage", e => { if (e.key === KEY) pull() });
   setInterval(() => { let f = false; try { f = localStorage.getItem(REH_FLAG) === "1" } catch (e) { } if (f !== REH) location.reload() }, 1000);
   setInterval(pull, 300);
   audFitBoot();
-}
-/* ---------- 観客用画面の中継：スプレッドシート（Sync.gs）経由で表示内容を受け渡す ----------
-   運営画面と別のブラウザ（OBSのブラウザソース、別のPCなど）でも観客用画面を映せる。
-   受け取ったらすぐ表示する。演出の時刻は運営画面のPCの時計に合わせる */
-var audShownT = 0, audPushBusy = false, audPushNext = false, audPushLast = "", audPushAt = 0, audOpOff = null;
-var audRelay = { ok: null, at: 0, err: "", seen: 0 };
-function audRelayText() {
-  if (!canSync()) return "運営パスワードを入れると、OBSなど別のブラウザの観客用画面にも表示内容を送ります。";
-  const tm = t => new Date(t).toLocaleTimeString("ja-JP");
-  if (audRelay.ok === null) return "送信の準備中です…";
-  if (!audRelay.ok) return `送信できていません：${audRelay.err}（Sync.gs を新しいものにして「新バージョン」でデプロイしたか確認してください）`;
-  const seen = audRelay.seen && Date.now() - audRelay.seen < 15000 ? `観客用画面（OBSなど）が受信中です（最終 ${tm(audRelay.seen)}）。` : "OBSなどの観客用画面からの受信はまだありません。OBSのブラウザソースで「現在のページのキャッシュを更新」を押してください。";
-  return `送信できています（最終 ${tm(audRelay.at)}）。${seen}`;
-}
-function audRelayShow() { const el = $("audRelayStatus"); if (el) el.textContent = audRelayText() }
-function audPayload() {
-  const c = JSON.parse(JSON.stringify(S));
-  if (c.rm) { delete c.rm.tokens; delete c.rm.sid }   // リーダー用URLの合言葉は送らない
-  return JSON.stringify(c);
-}
-async function audPush(force) {
-  if (AUD || LEADER || typeof canSync !== "function" || !canSync() || (typeof opPw === "function" && !opPw())) return;
-  if (audPushBusy) { audPushNext = true; return }
-  const s = audPayload();
-  if (!force && s === audPushLast) return;
-  audPushBusy = true;
-  const t0 = Date.now();
-  try {
-    const r = await syncPost({ action: "aud_set", s, at: S._t || Date.now(), off: audOpOff });
-    const t1 = Date.now(); if (r.now) audOpOff = r.now - (t0 + t1) / 2;
-    audPushLast = s; audPushAt = t1;
-    audRelay = { ok: true, at: t1, err: "", seen: r.seen || 0 };
-  } catch (e) { audRelay = { ok: false, at: Date.now(), err: e.message || "エラー", seen: 0 } }
-  audRelayShow();
-  audPushBusy = false;
-  if (audPushNext) { audPushNext = false; audPush() }
-}
-if (!AUD && !LEADER) setInterval(() => { if (Date.now() - audPushAt > 10000) audPush(true) }, 10000);
-function audRelayBoot() {
-  if (!API_URL) return;
-  const realNow = Date.now.bind(Date);
-  let since = 0, busy = false, pending = null, myOff = null, bestRtt = 1e9;
-  let sk = null;
-  const setSkew = opOff => {
-    if (myOff == null || opOff == null) return;      // 時計の差がわからないうちは合わせない
-    const v = myOff - opOff;
-    if (Math.abs(v) < 400 && sk == null) return;     // 同じPCなど、ほぼ同じ時計なら何もしない
-    if (sk != null && Math.abs(v - sk) < 400) return; // 小さな揺れでは時計を動かさない（演出が飛ばないように）
-    sk = v; Date.now = () => realNow() + sk;
-  };
-  const poll = async () => {
-    if (busy) return; busy = true;
-    const t0 = realNow();
-    try {
-      const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "aud_get", since }), cache: "no-store" });
-      const r = await res.json(), t1 = realNow();
-      if (r.ok && r.now && t1 - t0 < bestRtt + 300) { if (t1 - t0 < bestRtt) bestRtt = t1 - t0; myOff = r.now - (t0 + t1) / 2 }
-      if (r.ok && r.s && r.at !== since) { since = r.at; let n = null; try { n = JSON.parse(r.s) } catch (e) { } if (n) pending = { n, off: r.off } }
-    } catch (e) { }
-    busy = false;
-  };
-  const apply = () => {
-    if (!pending) return;
-    const t = pending.n._t || 0;
-    if (t <= audShownT) { pending = null; return }   // 同じブラウザの運営画面から、もう受け取っている
-    setSkew(pending.off);
-    S = pending.n; audShownT = t; pending = null;
-    render(); audFit();
-  };
-  poll(); setInterval(poll, 800); setInterval(apply, 100);
 }
 /* 観客用画面を画面いっぱいに：基準の幅（1600px）で組み、縦がはみ出すときは横幅を広げて全体を縮める */
 function audFitBoot() {
