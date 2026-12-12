@@ -866,7 +866,7 @@
   <div class="wrap hero">
     <div class="eyebrow" id="heroEyebrow">TEAM DRAFT</div>
     <h1 id="heroTitle">選手一覧</h1>
-    <p class="sub" id="heroSub">出場選手を確認して、チーム数とキャプテンを決めたら開始します。</p>
+    <p class="sub" id="heroSub">出場選手を確認して、チーム数とリーダーを決めたら開始します。</p>
     <div class="facts" id="facts"></div>
   </div>
   <div class="wrap" id="app"></div>
@@ -1122,7 +1122,7 @@ function renderSetup() {
   $("headActions").innerHTML = "";
   $("heroEyebrow").textContent = "TEAM DRAFT";
   $("heroTitle").textContent = "選手一覧";
-  $("heroSub").textContent = "出場選手を確認して、チーム数とキャプテンを決めたら開始します。";
+  $("heroSub").textContent = "出場選手を確認して、チーム数とリーダーを決めたら開始します。";
   const players = currentPlayers();
   const caps = new Set(S.setupTeams.map(t => t.captain.trim()).filter(Boolean));
   setFacts([[players.length, "人が出場"], [S.teamCount, "チーム"], [S.teamSize, "人 / チーム"], [MODE_LABEL[S.mode], "指名方式"]]);
@@ -1132,14 +1132,14 @@ function renderSetup() {
   const rosterHtml = S.source === "manual"
     ? `<div class="field"><p class="h4">指名される選手（1行に1人）</p>
         <textarea id="manual" placeholder="名前 / 武器1 / 武器2 / 武器3" aria-label="指名される選手">${esc(S.manualText)}</textarea>
-        <p class="hint">「名前 / 武器1 / 武器2 / 武器3」の形で書くと、武器の画像も表示されます。キャプテンも含めて入れてください。</p></div>`
+        <p class="hint">「名前 / 武器1 / 武器2 / 武器3」の形で書くと、武器の画像も表示されます。リーダーも含めて入れてください。</p></div>`
     : (players.length
       ? `<div class="plist" role="table" aria-label="出場選手">
           <div class="prow phd" role="row"><span role="columnheader">No.</span><span role="columnheader">選手</span><span role="columnheader">使用武器</span><span role="columnheader">勝利ボーナス点</span><span role="columnheader">自己PR</span></div>
           ${players.map((p, i) => `
           <div class="prow ${caps.has(p.name) ? "iscap" : ""}" role="row" data-name="${esc(p.name)}">
             <span class="pno" role="cell">${i + 1}</span>
-            <span class="pwho" role="cell">${avatar(p, "m")}<span class="pn">${caps.has(p.name) ? "<small>CAPTAIN</small>" : ""}${esc(p.name)}</span></span>
+            <span class="pwho" role="cell">${avatar(p, "m")}<span class="pn">${caps.has(p.name) ? "<small>LEADER</small>" : ""}${esc(p.name)}</span></span>
             <span class="pweap" role="cell">${weaponChips(p)}</span>
             <span class="ppts" role="cell">${ptsMini(p, true)}</span>
             <span class="ppr" role="cell">${p.pr ? esc(p.pr) : '<span class="wnone">—</span>'}</span>
@@ -1151,7 +1151,7 @@ function renderSetup() {
     <div class="team-row">
       <button class="swatch" data-sw="${i}" style="background:${COLORS[t.color].bg}" aria-label="${esc(t.name)}の色を変更（いまは${COLORS[t.color].n}）" title="クリックで色を変更"></button>
       <input type="text" id="tn${i}" data-tn="${i}" value="${esc(t.name)}" placeholder="チーム名" aria-label="チーム名">
-      <input type="text" id="tc${i}" data-tc="${i}" value="${esc(t.captain)}" placeholder="キャプテン名" aria-label="${esc(t.name)}のキャプテン" list="playerNames">
+      <input type="text" id="tc${i}" data-tc="${i}" value="${esc(t.captain)}" placeholder="リーダー名" aria-label="${esc(t.name)}のリーダー" list="playerNames">
     </div>`).join("");
   const segBtns = (key, vals, cur, fmt) => vals.map(v => `<button class="chip" data-${key}="${v}" aria-pressed="${v == cur}">${fmt(v)}</button>`).join("");
 
@@ -1179,10 +1179,10 @@ function renderSetup() {
       ${S.mode === "simul" ? `<label class="check"><input type="checkbox" id="hide" ${S.hide ? "checked" : ""}>発表まで指名を隠す</label>${remoteUsable() ? `<label class="check"><input type="checkbox" id="remote" ${S.remote ? "checked" : ""}>リーダーが各自の端末で指名する</label>` : ""}` : `<label class="check"><input type="checkbox" id="shuffle" ${S.shuffle ? "checked" : ""}>指名順をくじで決める</label>`}
     </div>
     <p class="hint">${MODE_HINT[S.mode]}${S.mode === "simul" && S.remote && remoteUsable() ? "<br>リーダー指名：ドラフトを始めると、チームごとの指名用URLが表示されます。リーダーはそのURLを自分のスマホやPCで開いて指名し、全チームそろったら運営が発表します。" : ""}</p>
-    <div class="field"><p class="h4">チームとキャプテン（上から指名順）</p>
+    <div class="field"><p class="h4">チームとリーダー（上から指名順）</p>
       <div class="team-rows" style="max-width:640px">${teamRows}</div>
       <datalist id="playerNames">${players.map(p => `<option value="${esc(p.name)}">`).join("")}</datalist>
-      <p class="hint">キャプテン名は出場選手から選べます。キャプテンは指名の対象から外れます。色の丸をクリックするとチームカラーが変わります。</p>
+      <p class="hint">リーダー名は出場選手から選べます。リーダーは指名の対象から外れます。色の丸をクリックするとチームカラーが変わります。</p>
     </div>
     <div class="panel-head">
       <p class="error" id="err"></p>
@@ -1212,13 +1212,13 @@ function renderSetup() {
   opsBind();
 }
 
-/* キャプテン表示だけを更新（全体を描き直すと、直後の「ドラフト開始」のクリックが消えるため） */
+/* リーダー表示だけを更新（全体を描き直すと、直後の「ドラフト開始」のクリックが消えるため） */
 function refreshCaps() {
   const caps = new Set(S.setupTeams.map(t => t.captain.trim()).filter(Boolean));
   document.querySelectorAll(".prow[data-name]").forEach(r => {
     const on = caps.has(r.dataset.name); r.classList.toggle("iscap", on);
     const pn = r.querySelector(".pn"); const sm = pn && pn.querySelector("small");
-    if (on && !sm) pn.insertAdjacentHTML("afterbegin", "<small>CAPTAIN</small>");
+    if (on && !sm) pn.insertAdjacentHTML("afterbegin", "<small>LEADER</small>");
     if (!on && sm) sm.remove();
   });
 }
@@ -1231,9 +1231,9 @@ function startDraft() {
     const p = byName.get(name);
     return { name: t.name.trim() || "チーム", color: t.color, captain: p ? { ...p } : { id: "c-" + name, name, icon: "", weapons: [], pr: "" } };
   });
-  if (teams.some(t => !t.captain.name)) { err.textContent = "すべてのチームにキャプテン名を入れてください。"; return }
+  if (teams.some(t => !t.captain.name)) { err.textContent = "すべてのチームにリーダー名を入れてください。"; return }
   const caps = teams.map(t => t.captain.name);
-  if (new Set(caps).size !== caps.length) { err.textContent = "キャプテン名が重複しています。別の選手にしてください。"; return }
+  if (new Set(caps).size !== caps.length) { err.textContent = "リーダー名が重複しています。別の選手にしてください。"; return }
   const seen = new Set(caps), pool = [];
   for (const p of players) { if (seen.has(p.name)) continue; seen.add(p.name); pool.push({ ...p }) }
   if (!pool.length) { err.textContent = "指名される選手がいません。出場選手を確認してください。"; return }
@@ -1554,7 +1554,7 @@ async function rosterPNG(players, caps) {
     else { g.fillStyle = FG; g.font = `900 22px ${PNG_FONT}`; g.textAlign = "center"; g.fillText([...p.name][0] || "?", colAv, my + 1) }
     g.restore();
     g.textAlign = "left";
-    if (cap) { g.fillStyle = ACC; g.font = `900 13px ${PNG_FONT}`; g.fillText("CAPTAIN", colName, my - 17) }
+    if (cap) { g.fillStyle = ACC; g.font = `900 13px ${PNG_FONT}`; g.fillText("LEADER", colName, my - 17) }
     g.fillStyle = FG; g.font = `900 24px ${PNG_FONT}`; g.fillText(fitText(g, p.name, colWeap - colName - 20), colName, cap ? my + 8 : my + 1);
     (p.weapons || []).slice(0, 3).forEach((n, j) => {
       const w = weaponOf(n), bx = colWeap + j * 112;
@@ -1662,7 +1662,7 @@ function resultText() {
     const m = S.picks.filter(pk => pk.team === i).map(pk => { const p = S.pool.find(x => x.id === pk.player);
       return `・${p.name}${wtxt(p)}${pk.lottery ? "　※抽選" : ""}` });
     const ptxt = teamPtsText([t.captain, ...S.picks.filter(pk => pk.team === i).map(pk => S.pool.find(x => x.id === pk.player))]);
-    return `【${t.name}】\n・${t.captain.name}［キャプテン］${wtxt(t.captain)}${m.length ? "\n" + m.join("\n") : ""}${ptxt ? "\n" + ptxt : ""}`;
+    return `【${t.name}】\n・${t.captain.name}［リーダー］${wtxt(t.captain)}${m.length ? "\n" + m.join("\n") : ""}${ptxt ? "\n" + ptxt : ""}`;
   });
   const rest = available();
   if (rest.length) lines.push(`【控え】\n${rest.map(p => "・" + p.name).join("\n")}`);
@@ -1819,7 +1819,7 @@ function renderSimul() {
   $("heroEyebrow").textContent = done ? "DRAFT COMPLETE" : S.stage === "announce" ? `ROUND ${S.round} ・ ANNOUNCE` : S.stage === "lottery" ? `ROUND ${S.round} ・ LOTTERY` : `ROUND ${S.round}`;
   $("heroTitle").innerHTML = done ? "ドラフト<em>結果</em>" : S.stage === "announce" ? `第${S.round}巡目の<em>発表</em>` : S.stage === "lottery" ? "抽選<em>タイム</em>" : esc(stageName);
   $("heroSub").textContent = AUD
-    ? (done ? "全チームのメンバーが決まりました。" : S.stage === "announce" ? "各チームの指名選手を、1チームずつ発表します。" : S.stage === "lottery" ? "指名が重なった選手は、スロットで交渉権を決めます。" : "各チームのキャプテンが、指名する選手を決めています。")
+    ? (done ? "全チームのメンバーが決まりました。" : S.stage === "announce" ? "各チームの指名選手を、1チームずつ発表します。" : S.stage === "lottery" ? "指名が重なった選手は、スロットで交渉権を決めます。" : "各チームのリーダーが、指名する選手を決めています。")
     : (done ? "下の結果をコピーして共有できます。"
       : S.stage === "announce" ? "「幕を開ける」を押すたびに、1チームずつ幕が開いて指名選手が出ます。"
       : S.stage === "lottery" ? "「スロットを回す」を押すと、止まったチームが交渉権を獲得します。"
@@ -1965,20 +1965,20 @@ function renderAudienceSetup() {
   $("headActions").innerHTML = "";
   $("heroEyebrow").textContent = "TEAM DRAFT";
   $("heroTitle").innerHTML = "選手一覧";
-  $("heroSub").textContent = "出場選手とキャプテンを紹介します。";
+  $("heroSub").textContent = "出場選手とリーダーを紹介します。";
   const players = currentPlayers();
   const caps = new Set(S.setupTeams.map(t => t.captain.trim()).filter(Boolean));
   setFacts([[players.length, "人が出場"], [S.teamCount, "チーム"], [S.teamSize, "人 / チーム"]]);
   const teams = S.setupTeams.slice(0, S.teamCount).map(t => { const c = COLORS[t.color];
-    return `<span class="nomchip" style="--tc:${c.bg};--tf:${c.fg}"><span class="sw"></span>${esc(t.name)}<b>${t.captain.trim() ? esc(t.captain) : "キャプテン未定"}</b></span>` }).join("");
+    return `<span class="nomchip" style="--tc:${c.bg};--tf:${c.fg}"><span class="sw"></span>${esc(t.name)}<b>${t.captain.trim() ? esc(t.captain) : "リーダー未定"}</b></span>` }).join("");
   $("app").innerHTML = `
-    <section class="panel"><div class="panel-head"><h2>チームとキャプテン</h2></div><div class="nomrow" style="margin:0">${teams}</div></section>
+    <section class="panel"><div class="panel-head"><h2>チームとリーダー</h2></div><div class="nomrow" style="margin:0">${teams}</div></section>
     <section class="panel" style="margin-top:24px"><div class="panel-head"><h2>出場選手</h2></div>
       ${players.length ? `<div class="plist" role="table" aria-label="出場選手">
         <div class="prow phd" role="row"><span role="columnheader">No.</span><span role="columnheader">選手</span><span role="columnheader">使用武器</span><span role="columnheader">勝利ボーナス点</span><span role="columnheader">自己PR</span></div>
         ${players.map((p, i) => `<div class="prow ${caps.has(p.name) ? "iscap" : ""}" role="row">
           <span class="pno" role="cell">${i + 1}</span>
-          <span class="pwho" role="cell">${avatar(p, "m")}<span class="pn">${caps.has(p.name) ? "<small>CAPTAIN</small>" : ""}${esc(p.name)}</span></span>
+          <span class="pwho" role="cell">${avatar(p, "m")}<span class="pn">${caps.has(p.name) ? "<small>LEADER</small>" : ""}${esc(p.name)}</span></span>
           <span class="pweap" role="cell">${weaponChips(p)}</span>
           <span class="ppts" role="cell">${ptsMini(p, false)}</span>
           <span class="ppr" role="cell">${p.pr ? esc(p.pr) : '<span class="wnone">—</span>'}</span></div>`).join("")}</div>`
@@ -2089,6 +2089,7 @@ function renderStage() {
   $("app").innerHTML = `${AUD ? "" : `<div class="sctrl">
       <span class="hint">${nextPos < 0 ? "すべて発表しました。" : "スペースキー・→ でも次へ進めます。"}</span>
       <span class="seg"><button class="more primary" id="stNext" ${nextPos < 0 || busy ? "disabled" : ""}>${nextPos < 0 ? "発表終了" : busy ? "発表中…" : `${nextPos + 1}位を発表`}</button>
+      <button class="more" id="stPng" title="すべての順位を1枚の画像にします（発表前でも全順位が入ります）">画像で保存</button>
       <button class="more" id="toSetup" ${busy ? "disabled" : ""}>準備へ進む →</button></span></div>`}
     <section class="sboard" aria-label="ステージ投票ランキング">${rows}</section>`;
   if (!busy && nextPos >= 0) { const r = $("app").querySelector(`.sr[data-pos="${nextPos}"]`); if (r) r.classList.add("next") }
@@ -2096,11 +2097,86 @@ function renderStage() {
   if (!AUD) {
     $("stNext") && ($("stNext").onclick = stageNext);
     $("toSetup").onclick = goSetup;
+    if ($("stPng")) $("stPng").onclick = e => saveStagePNG(e.currentTarget);
     $("stBack").onclick = () => { if (stBusy(S.stg) || !S.stg.shown) return; S.stg.shown--; S.stg.at = 0; save(); render() };
     $("stAll").onclick = () => { if (stBusy(S.stg)) return; S.stg.shown = S.stg.top.length; S.stg.at = 0; save(); render() };
     $("stReset").onclick = () => { if (stBusy(S.stg)) return; S.stg.shown = 0; S.stg.at = 0; save(); render() };
   }
   if (busy) stAnimate(st, stLatest(st));
+}
+/* ---------- ステージ投票の結果を画像で保存 ---------- */
+async function stagePNG(st) {
+  const cs = getComputedStyle(document.documentElement), v = k => cs.getPropertyValue(k).trim();
+  const BG = v("--bg") || "#f6f2e8", CARD = v("--surface") || "#fffdf7", LINE = v("--line") || "#d9cfbb", S2 = v("--surface-2") || "#eee7d8",
+    FG = v("--fg") || "#141210", FG3 = v("--fg-3") || "#8a8174", ACC = v("--accent") || "#d1201b", SUMI = v("--sumi") || FG, KIN = v("--kin") || "#c9a227";
+  const MEDAL = { 1: ["#e9c74a", "#2a1e00"], 2: ["#c9d3e2", "#10202f"], 3: ["#d08a52", "#2a1200"] };
+  const top = st.top, W = 1400, PAD = 28, HEAD = 104, ROW = 118, TOPROW = 172, GAP = 12, FOOT = 46;
+  const rowH = top.map((x, i) => i === 0 ? TOPROW : ROW);
+  const bodyH = rowH.reduce((a, h) => a + h + GAP, 0) + 14;
+  const H = PAD + HEAD + 18 + bodyH + FOOT;
+  const scale = 2, cv = document.createElement("canvas"); cv.width = W * scale; cv.height = H * scale;
+  const g = cv.getContext("2d"); g.scale(scale, scale); g.textBaseline = "middle";
+  const imgs = {}; await Promise.all(top.map(async x => imgs[x.name] = await loadImg(stImg(x.name))));
+  const maxv = Math.max(...top.map(x => x.votes), 1);
+
+  g.fillStyle = BG; g.fillRect(0, 0, W, H);
+  const cx = PAD, cw = W - PAD * 2;
+  g.save(); rr(g, cx, PAD, cw, HEAD, 16); g.clip();
+  g.fillStyle = SUMI; g.fillRect(cx, PAD, cw, HEAD); g.fillStyle = KIN; g.fillRect(cx, PAD + HEAD - 4, cw, 4); g.restore();
+  g.fillStyle = "#fff"; g.textAlign = "left"; g.font = `900 38px ${PNG_FONT}`;
+  const t1 = "選ばれてほしいステージ "; g.fillText(t1, cx + 30, PAD + HEAD / 2);
+  g.fillStyle = "#ff5a4f"; g.fillText(`TOP${top.length}`, cx + 30 + g.measureText(t1).width, PAD + HEAD / 2);
+  g.fillStyle = "#fff"; g.globalAlpha = .85; g.font = `800 19px ${PNG_FONT}`; g.textAlign = "right";
+  g.fillText(`${st.total || 0}票 ・ ${st.voters || 0}人が投票 ・ ${st.kinds || 0}ステージに票`, cx + cw - 30, PAD + HEAD / 2); g.globalAlpha = 1;
+
+  let y = PAD + HEAD + 18;
+  top.forEach((x, i) => {
+    const h = rowH[i], my = y + h / 2, big = i === 0, med = MEDAL[x.rank];
+    g.save(); rr(g, cx, y, cw, h, 14); g.fillStyle = CARD; g.fill();
+    g.strokeStyle = med && big ? med[0] : LINE; g.lineWidth = med && big ? 3 : 1.5; g.stroke(); g.restore();
+    // 順位
+    const bw = big ? 96 : 76, bh = big ? 96 : 76, bx = cx + 20, by = my - bh / 2;
+    g.save(); rr(g, bx, by, bw, bh, 14); g.fillStyle = med ? med[0] : S2; g.fill(); g.strokeStyle = med ? med[0] : LINE; g.lineWidth = 2; g.stroke(); g.restore();
+    g.fillStyle = med ? med[1] : FG; g.textAlign = "center"; g.font = `900 ${big ? 48 : 38}px ${PNG_FONT}`;
+    g.fillText(String(x.rank), bx + bw / 2, by + bh / 2 - (big ? 9 : 7));
+    g.font = `800 ${big ? 17 : 14}px ${PNG_FONT}`; g.fillText("位", bx + bw / 2, by + bh - (big ? 16 : 13));
+    // ステージ画像（16:9で切り抜き）
+    const th = h - 24, tw = Math.round(th * 16 / 9), tx = bx + bw + 20, ty = y + 12, im = imgs[x.name];
+    g.save(); rr(g, tx, ty, tw, th, 10); g.clip(); g.fillStyle = S2; g.fillRect(tx, ty, tw, th);
+    if (im) { const r = Math.max(tw / im.width, th / im.height), iw = im.width * r, ih = im.height * r; g.drawImage(im, tx + (tw - iw) / 2, ty + (th - ih) / 2, iw, ih) }
+    g.restore();
+    // 名前・バー
+    const nx = tx + tw + 28, vx = cx + cw - 30, barW = vx - 150 - nx;
+    g.textAlign = "left"; let nxx = nx;
+    if (x.tie) { g.font = `800 ${big ? 17 : 15}px ${PNG_FONT}`; const tt = `同率${x.rank}位`, w = g.measureText(tt).width + 18;
+      g.save(); rr(g, nx, my - (big ? 34 : 28) - 13, w, 26, 13); g.fillStyle = ACC; g.fill(); g.restore();
+      g.fillStyle = "#fff"; g.fillText(tt, nx + 9, my - (big ? 34 : 28)); nxx = nx + w + 10 }
+    g.fillStyle = FG; g.font = `900 ${big ? 42 : 30}px ${PNG_FONT}`; g.fillText(x.name, nxx, my - (big ? 34 : 28) + 1);
+    const barY = my + (big ? 22 : 16), bh2 = big ? 16 : 12;
+    g.save(); rr(g, nx, barY - bh2 / 2, barW, bh2, bh2 / 2); g.fillStyle = S2; g.fill(); g.restore();
+    g.save(); rr(g, nx, barY - bh2 / 2, Math.max(bh2, barW * x.votes / maxv), bh2, bh2 / 2); g.fillStyle = med ? (x.rank === 1 ? KIN : med[0]) : ACC; g.fill(); g.restore();
+    // 票数
+    g.textAlign = "right"; g.fillStyle = FG3; g.font = `800 ${big ? 22 : 18}px ${PNG_FONT}`; g.fillText("票", vx, my + 6);
+    const uw = g.measureText("票").width + 6;
+    g.fillStyle = FG; g.font = `900 ${big ? 60 : 44}px ${PNG_FONT}`; g.fillText(String(x.votes), vx - uw, my + 2);
+    y += h + GAP;
+  });
+  g.fillStyle = FG3; g.font = `700 15px ${PNG_FONT}`; g.textAlign = "right"; g.fillText(".ink鯖ドラフト甲子園", W - PAD, H - FOOT / 2);
+  return cv;
+}
+async function saveStagePNG(btn) {
+  const st = stageData(); if (!st.top.length) return;
+  const label = btn.textContent; btn.disabled = true; btn.textContent = "作成中…";
+  try {
+    const cv = await stagePNG(st);
+    const blob = await new Promise(res => cv.toBlob(res, "image/png"));
+    if (!blob) throw new Error("画像を作れませんでした");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "ステージ投票結果.png";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } catch (e) { alertBox("画像を保存できませんでした。") }
+  finally { btn.disabled = false; btn.textContent = label }
 }
 function stageNext() {
   const st = S.stg; if (!st || stBusy(st) || st.shown >= st.top.length) return;
@@ -3647,7 +3723,7 @@ addEventListener("keydown", e => {
 if (S.hide === undefined) S.hide = true;
 /* 以前の保存（スネーク既定）からは同時指名を既定にする */
 if (!S.v3) { S.v3 = true; if (S.phase !== "draft") S.mode = "simul"; save() }
-/* 古い保存形式（キャプテンが文字列）のドラフトは準備からやり直す */
+/* 古い保存形式（リーダーが文字列）のドラフトは準備からやり直す */
 if (S.phase === "draft" && S.teams && typeof S.teams[0]?.captain === "string") { S.phase = "setup"; save() }
 if (AUD) {
   document.body.classList.add("aud");
