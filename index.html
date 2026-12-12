@@ -948,7 +948,7 @@ let rosterState = { kind: "loading", msg: "スプレッドシートから選手�
 let resetArmed = false, lastPick = null, toastMsg = "", openPR = new Set();
 
 function load() { try { const v = localStorage.getItem(KEY); return v ? JSON.parse(v) : null } catch (e) { return null } }
-function save() { if (AUD || LEADER) return; try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { } if (typeof backupMark === "function") backupMark() }
+function save() { if (AUD || LEADER) return; S._t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { } if (typeof backupMark === "function") backupMark(); if (typeof audPush === "function") audPush() }
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = id => document.getElementById(id);
 const safeSrc = u => /^(data:image\/|https:\/\/)/.test(u || "") ? u : "";
@@ -3733,13 +3733,74 @@ if (AUD) {
   const pull = () => {
     let v = null; try { v = localStorage.getItem(KEY) } catch (e) { return }
     if (!v || v === raw) return;
-    raw = v; try { S = JSON.parse(v) } catch (e) { return }
-    render(); audFit();
+    raw = v; let n; try { n = JSON.parse(v) } catch (e) { return }
+    if ((n._t || 0) < audShownT) return;           // 中継で受け取った新しい表示を、古い保存で戻さない
+    S = n; audShownT = n._t || 0; render(); audFit();
   };
+  audShownT = (S && S._t) || 0;
+  audRelayBoot();
   addEventListener("storage", e => { if (e.key === KEY) pull() });
   setInterval(() => { let f = false; try { f = localStorage.getItem(REH_FLAG) === "1" } catch (e) { } if (f !== REH) location.reload() }, 1000);
   setInterval(pull, 300);
   audFitBoot();
+}
+/* ---------- 観客用画面の中継：スプレッドシート（Sync.gs）経由で表示内容を受け渡す ----------
+   運営画面と別のブラウザ（OBSのブラウザソース、別のPCなど）でも観客用画面を映せる。
+   受け取った表示は AUD_DELAY 遅らせて、運営画面と同じ流れ（演出の頭から）で再生する */
+const AUD_DELAY = 3000;
+var audShownT = 0, audPushBusy = false, audPushNext = false, audPushLast = "", audPushAt = 0, audOpOff = null;
+function audPayload() {
+  const c = JSON.parse(JSON.stringify(S));
+  if (c.rm) { delete c.rm.tokens; delete c.rm.sid }   // リーダー用URLの合言葉は送らない
+  return JSON.stringify(c);
+}
+async function audPush(force) {
+  if (AUD || LEADER || typeof canSync !== "function" || !canSync()) return;
+  if (audPushBusy) { audPushNext = true; return }
+  const s = audPayload();
+  if (!force && s === audPushLast) return;
+  audPushBusy = true;
+  const t0 = Date.now();
+  try {
+    const r = await syncPost({ action: "aud_set", s, at: S._t || Date.now(), off: audOpOff });
+    const t1 = Date.now(); if (r.now) audOpOff = r.now - (t0 + t1) / 2;
+    audPushLast = s; audPushAt = t1;
+  } catch (e) { }
+  audPushBusy = false;
+  if (audPushNext) { audPushNext = false; audPush() }
+}
+if (!AUD && !LEADER) setInterval(() => { if (Date.now() - audPushAt > 60000) audPush(true) }, 15000);
+function audRelayBoot() {
+  if (!API_URL) return;
+  const realNow = Date.now.bind(Date);
+  let since = 0, busy = false, pending = null, myOff = null, bestRtt = 1e9;
+  let sk = null;
+  const setSkew = opOff => {
+    const v = (myOff != null && opOff != null ? myOff - opOff : 0) - AUD_DELAY;
+    if (sk != null && Math.abs(v - sk) < 400) return;   // 小さな揺れでは時計を動かさない（演出が飛ばないように）
+    sk = v; Date.now = () => realNow() + sk;
+  };
+  const poll = async () => {
+    if (busy) return; busy = true;
+    const t0 = realNow();
+    try {
+      const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "aud_get", since }), cache: "no-store" });
+      const r = await res.json(), t1 = realNow();
+      if (r.ok && r.now && t1 - t0 < bestRtt + 300) { if (t1 - t0 < bestRtt) bestRtt = t1 - t0; myOff = r.now - (t0 + t1) / 2 }
+      if (r.ok && r.s && r.at !== since) { since = r.at; let n = null; try { n = JSON.parse(r.s) } catch (e) { } if (n) pending = { n, off: r.off } }
+    } catch (e) { }
+    busy = false;
+  };
+  const apply = () => {
+    if (!pending) return;
+    const t = pending.n._t || 0;
+    if (t <= audShownT) { pending = null; return }   // 同じブラウザの運営画面から、もう受け取っている
+    setSkew(pending.off);
+    if (Date.now() < t) return;                      // 遅らせた時計で、運営画面がこの状態にした時刻になったら出す
+    S = pending.n; audShownT = t; pending = null;
+    render(); audFit();
+  };
+  poll(); setInterval(poll, 800); setInterval(apply, 100);
 }
 /* 観客用画面を画面いっぱいに：基準の幅（1600px）で組み、縦がはみ出すときは横幅を広げて全体を縮める */
 function audFitBoot() {
