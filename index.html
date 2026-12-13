@@ -718,7 +718,8 @@
   @keyframes annBg { from { opacity: 0; transform: scale(1.08) } }
   .ann-p { z-index: 1 }
   /* リーダー画面 */
-  body.leader .tabs, body.leader .head-actions, body.leader footer span:nth-child(2) { display: none }
+  body.leader .tabs, body.leader .head-actions > :not(.lv-help-btn), body.leader footer span:nth-child(2) { display: none }
+  body.leader .head-actions { margin-left: auto }
   body.leader #app { padding-bottom: 24px }
   body.lv-bar-on #app { padding-bottom: 110px }
   .lv-sw { display: inline-block; width: .7em; height: .7em; border-radius: 50%; background: var(--lv-tc); margin-right: .35em; vertical-align: .05em; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--line) }
@@ -745,6 +746,23 @@
   .lv-bar .nm { flex: 1; min-width: 0; font-weight: 800; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
   .lv-bar .nm small { display: block; font-size: 11px; font-weight: 700; opacity: .75 }
   .lv-bar #lvClear { background: transparent; color: #fff; border-color: rgba(255,255,255,.4) }
+  .lv-guide { position: fixed; inset: 0; z-index: 1000 }
+  .lv-guide-scrim { position: absolute; inset: 0; background: rgba(20, 18, 16, .5) }
+  .lv-guide-in { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; background: var(--bg); border-radius: 16px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.25) }
+  .lv-guide-in > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; background: var(--sumi); color: #fff; border-bottom: 4px solid var(--kin) }
+  .lv-guide-in > header b { font-size: 17px; font-weight: 900 }
+  .lv-gtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px 16px 0 }
+  .lv-gtabs button { font: inherit; font-weight: 800; padding: 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--fg); cursor: pointer }
+  .lv-gtabs button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink) }
+  .lv-gbody { overflow-y: auto; padding: 12px 16px 18px }
+  .lv-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px }
+  .lv-steps li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface) }
+  .lv-steps .n { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 900 }
+  .lv-steps b { font-size: 15px; font-weight: 900 } .lv-steps p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--fg-2) }
+  .lv-gnote { margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2) }
+  .lv-gnote b { font-size: 14px } .lv-gnote ul { margin: 6px 0 0; padding-left: 1.2em; font-size: 13px; line-height: 1.6 }
+  body.lv-guide-on { overflow: hidden }
+  .lv-help-btn { white-space: nowrap }
   .lv-toast { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); z-index: 30; background: var(--sumi); color: #fff; border-radius: 999px; padding: 10px 20px; font-weight: 800; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none }
   .lv-toast.on { opacity: 1 }
   @media (max-width: 640px) { .lv-bar .nm { font-size: 15px } .lv-bar #lvClear { display: none } .lv-q { margin-left: 0; width: 100% } .lv-q input { width: 100% } }
@@ -2743,12 +2761,55 @@ function lvTick() {
   el.textContent = left <= 0 ? "時間切れ" : `残り ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}${t.stopped ? "（停止中）" : ""}`;
   el.classList.toggle("warn", left <= 10000);
 }
+/* ---------- リーダー画面の使い方ガイド ---------- */
+const LV_GUIDE_KEY = "splat-draft-lvguide";
+let lvGuideTab = null;
+function lvGuideHTML() {
+  const tab = lvGuideTab || (L.st && L.st.ended ? "match" : "draft");
+  const step = (n, t, d) => `<li><span class="n">${n}</span><div><b>${t}</b><p>${d}</p></div></li>`;
+  const draft = `<ol class="lv-steps">
+    ${step(1, "この画面を開いておく", "運営が指名の受付を始めると、自動で「指名できる選手」が表示されます。スマホがスリープしても、開き直せば元の画面に戻ります。")}
+    ${step(2, "指名する選手を選ぶ", "一覧から選手をタップし、画面下の「この選手を指名する」を押します。名前や武器で絞り込めます。受付中は残り時間が表示されます。")}
+    ${step(3, "発表前なら選び直せる", "締め切りまでは何度でも選び直せます。チームで相談して決めてください。")}
+    ${step(4, "発表を待つ", "締め切ると、運営が配信で発表します。ほかのチームと同じ選手を指名した場合は抽選になり、外れたチームにはもう一度指名の受付が来ます。")}
+    ${step(5, "メンバーを確認する", "決まった選手は「チームのメンバー」に表示されます。")}
+  </ol>`;
+  const match = `<ol class="lv-steps">
+    ${step(1, "試合日も同じURL", "ドラフト日と同じこの画面を使います。ブックマークしておいてください。")}
+    ${step(2, "第3試合の指定ルールを決める", "ドラフトが終わったら、チームで話し合って「エリア・ホコ・ヤグラ・アサリ」から1つ選びます。1日を通してこのルールを使います。最初の試合が始まると（運営が締め切ると）変更できなくなります。")}
+    ${step(3, "対戦予定を確認する", "「対戦予定」に自分のチームの対戦と部屋が表示されます。")}
+    ${step(4, "配信卓：ステージを選ぶ", "ステージを選ぶ番になると、この画面にステージが表示されます。1つ選んで「このステージに決定」を押してください。")}
+    ${step(5, "配信卓以外の部屋", "スロットやルーレットは使いません。サイコロとチャットでルール・ステージを決めて対戦し、結果は運営に伝えてください。")}
+  </ol>`;
+  return `<div class="lv-guide-scrim" data-lvgclose></div>
+    <section class="lv-guide-in" role="dialog" aria-modal="true" aria-labelledby="lvGuideTitle">
+      <header><b id="lvGuideTitle">リーダー画面の使い方</b><button class="more sm" data-lvgclose aria-label="使い方を閉じる">閉じる ✕</button></header>
+      <div class="lv-gtabs" role="tablist">${[["draft", "ドラフト日"], ["match", "試合日"]].map(([k, l]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? "on" : ""}" data-lvgtab="${k}">${l}</button>`).join("")}</div>
+      <div class="lv-gbody">${tab === "draft" ? draft : match}
+        <div class="lv-gnote"><b>こまったときは</b><ul>
+          <li>表示がおかしいときは、ページを再読み込みしてください。指名やルールはスプレッドシートに保存されているので消えません。</li>
+          <li>このURLはチーム専用です。ほかの人に教えないでください。</li>
+          <li>間違えて決定した・URLをなくした・つながらないときは、運営に連絡してください。</li>
+        </ul></div>
+      </div>
+    </section>`;
+}
+function lvGuide(on) {
+  const el = $("lvGuide"); if (!el) return;
+  if (on) { el.innerHTML = lvGuideHTML(); el.hidden = false; document.body.classList.add("lv-guide-on");
+    el.querySelectorAll("[data-lvgclose]").forEach(b => b.onclick = () => lvGuide(false));
+    el.querySelectorAll("[data-lvgtab]").forEach(b => b.onclick = () => { lvGuideTab = b.dataset.lvgtab; lvGuide(true) });
+    const c = el.querySelector("header [data-lvgclose]"); if (c) c.focus();
+  } else { el.hidden = true; document.body.classList.remove("lv-guide-on"); lvGuideTab = null; try { localStorage.setItem(LV_GUIDE_KEY, "1") } catch (e) { } const b = $("lvHelpBtn"); if (b) b.focus() }
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("lvGuide") && !$("lvGuide").hidden) lvGuide(false) });
 function leaderBoot() {
   setInterval(lvTick, 200);
   setTimeout(lvPickLoad, 800); setInterval(() => { if (!document.hidden && !L.busy) lvPickLoad() }, 4000);
   document.body.classList.add("leader");
   document.title = ".ink鯖ドラフト甲子園 指名";
-  $("headActions").innerHTML = "";
+  $("headActions").innerHTML = `<button class="more sm lv-help-btn" id="lvHelpBtn" aria-haspopup="dialog">？ 使い方</button>`;
+  $("headActions").querySelector("#lvHelpBtn").onclick = () => lvGuide(true);
   $("app").innerHTML = `
     <div id="lvStatus"></div>
     <div id="lvPick"></div>
@@ -2761,7 +2822,11 @@ function leaderBoot() {
       <div id="lvList"></div>
     </section>
     <div class="lv-bar" id="lvBar" hidden><div class="wrap" id="lvBarIn"></div></div>
-    <div class="lv-toast" id="lvToast" role="status"></div>`;
+    <div class="lv-toast" id="lvToast" role="status"></div>
+    <div class="lv-guide" id="lvGuide" hidden></div>`;
+  /* はじめて開いたときは使い方を出す */
+  let seen = false; try { seen = localStorage.getItem(LV_GUIDE_KEY) === "1" } catch (e) { }
+  if (!seen) setTimeout(() => lvGuide(true), 600);
   $("lvQ").addEventListener("input", () => { L.memo.lvList = null; lvRender() });
   $("lvList").addEventListener("click", e => {
     const row = e.target.closest(".prow[data-id]"); if (!row || !lvCan()) return;
