@@ -711,6 +711,8 @@
   #audFit .wrap { max-width: none; padding-left: 28px; padding-right: 28px }
   #audFit .site-head { position: static }
   #audFit main { padding-bottom: 20px }
+  #audFit .sboard, #audFit .sctrl { max-width: none }
+  #audFit .hero { margin-top: 0 }
 
   /* 指名発表：選手アイコンを透かして表示 */
   .ann-bg { position: absolute; inset: 0; z-index: 0; background: center / cover no-repeat; opacity: .2; pointer-events: none }
@@ -3823,21 +3825,26 @@ function audFitBoot() {
 var audFitLast = "";
 function audFit() {
   const w = $("audFit"); if (!w) return;
-  const BASE = 1600, vw = innerWidth, vh = innerHeight;
+  /* 余白が出ないように、中身の高さが画面の高さにちょうど合う横幅を探して拡大・縮小する
+     （横幅を狭めるほど中身は縦に伸び、広げるほど縮む） */
+  const MIN = 900, MAX = 4800, vw = innerWidth, vh = innerHeight;
   const hAt = W => { w.style.width = W + "px"; return w.offsetHeight };
-  let W = BASE, H = hAt(W);
-  if (H * vw / W > vh) {
-    /* 縦に収まる横幅を探す（横幅を広げるほど縦は短くなる） */
-    let lo = BASE, hi = BASE * 3;
-    if (hAt(hi) * vw / hi > vh) W = hi;
-    else { for (let i = 0; i < 8; i++) { const mid = (lo + hi) / 2; if (hAt(mid) * vw / mid > vh) lo = mid; else hi = mid } W = hi }
-    H = hAt(W);
-  }
-  const sc = Math.min(vw / W, vh / H);
-  w.style.width = W + "px";
+  const over = W => hAt(W) * vw / W > vh;       // この横幅で組むと縦がはみ出すか
+  let W;
+  if (!over(MIN)) W = MIN;                        // 中身がとても少ない：これ以上は大きくしない
+  else if (over(MAX)) W = MAX;                    // 中身がとても多い：いちばん縮めた状態
+  else { let lo = MIN, hi = MAX; for (let i = 0; i < 12; i++) { const mid = (lo + hi) / 2; if (over(mid)) lo = mid; else hi = mid } W = hi }
+  /* 少しの変化では倍率を変えない（演出中に画面が揺れないように） */
+  const last = audFitW;
+  if (last && Math.abs(last - W) / W < .03 && !over(last)) W = last;
+  const H = hAt(W), sc = Math.min(vw / W, vh / H);
+  audFitW = W;
   const key = W.toFixed(1) + "/" + sc.toFixed(4);
   if (key !== audFitLast) { audFitLast = key; w.style.transform = `scale(${sc})` }
+  /* 横に余りが出たときは中央に */
+  w.style.left = Math.max(0, (vw - W * sc) / 2) + "px";
 }
+var audFitW = 0;
 rehBoot();
 dayBind();
 opGate();
