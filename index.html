@@ -704,14 +704,33 @@
   .dayseg[hidden], .tabs button[hidden] { display: none }
   body.aud .dayseg { display: none }
   body.aud #headActions { display: none }
+  body.aud #rand { display: none }
   /* 観客用画面：OBSのブラウザソース等で、画面（ソースの大きさ）いっぱいに収める */
   html.audfit, html.audfit body { height: 100%; overflow: hidden }
   html.audfit body::before { display: none }
   #audFit { position: absolute; left: 0; top: 0; transform-origin: 0 0 }
   #audFit .wrap { max-width: none; padding-left: 28px; padding-right: 28px }
-  #audFit .site-head { position: static }
+  html.audfit .site-head { position: relative; z-index: 2 }
+  html.audfit .site-head .wrap { max-width: none; padding-left: 2.2vw; padding-right: 2.2vw }
   #audFit main { padding-bottom: 20px }
   #audFit .sboard, #audFit .sctrl { max-width: none }
+  /* 観客用画面：ヘッダーと見出しを詰めて、選手の情報に場所を使う */
+  html.audfit .site-head .wrap { padding-block: max(4px, .4vw) }
+  html.audfit .brand-logo { height: clamp(22px, 1.8vw, 40px); margin: 0 }
+  #audFit .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: end; padding-block: 12px 10px }
+  #audFit .hero .eyebrow { grid-column: 1 }
+  #audFit .hero h1 { grid-column: 1; font-size: 30px; margin: 2px 0 0 }
+  #audFit #heroSub { display: none }
+  #audFit .hero .facts { grid-column: 2; grid-row: 1 / span 2; margin: 0; padding: 0; border: 0; justify-content: flex-end }
+  /* 準備の観客用画面：選手一覧を2列にして、1人を2段（名前・武器・点 ／ 自己PR）で見せる */
+  #audFit .plist.aud2 .prow { grid-template-columns: 26px minmax(120px, 1fr) auto auto; grid-template-rows: auto auto; row-gap: 4px; column-gap: 12px; padding: 8px 4px }
+  #audFit .plist.aud2 .prow .pno { grid-row: 1 / span 2 }
+  #audFit .plist.aud2 .prow .pweap { flex-wrap: nowrap }
+  #audFit .plist.aud2 .prow .ppr { grid-column: 2 / -1; font-size: 13px; color: var(--fg-2) }
+  #audFit .panel + .panel { margin-top: 14px !important }
+  #audFit .plist.aud2 { grid-auto-flow: column; column-gap: 28px; border-top: 0 }
+  #audFit .plist.aud2 .phd { display: none }
+  #audFit .plist.aud2 .prow { border-top: 1px solid var(--line); border-bottom: 0 }
   #audFit .hero { margin-top: 0 }
 
   /* 指名発表：選手アイコンを透かして表示 */
@@ -1337,7 +1356,7 @@ function renderDraft() {
           <button class="chip" id="rand" ${done || !avail.length ? "disabled" : ""}>ランダム指名</button>
         </div>
         ${poolHtml}
-        ${!done ? '<p class="hint">間違えて指名したら、上の「ひとつ戻す」で取り消せます。</p>' : ""}
+        ${!done && !AUD ? '<p class="hint">間違えて指名したら、上の「ひとつ戻す」で取り消せます。</p>' : ""}
       </section>
       <section class="teams" aria-label="チーム">${teamsHtml}</section>
     </div>
@@ -1994,7 +2013,7 @@ function renderAudienceSetup() {
   $("app").innerHTML = `
     <section class="panel"><div class="panel-head"><h2>チームとリーダー</h2></div><div class="nomrow" style="margin:0">${teams}</div></section>
     <section class="panel" style="margin-top:24px"><div class="panel-head"><h2>出場選手</h2></div>
-      ${players.length ? `<div class="plist" role="table" aria-label="出場選手">
+      ${players.length ? `<div class="plist ${AUD && players.length > 8 ? "aud2" : ""}" role="table" aria-label="出場選手" ${AUD && players.length > 8 ? `style="grid-template-columns:1fr 1fr;grid-template-rows:repeat(${Math.ceil(players.length / 2)},auto)"` : ""}>
         <div class="prow phd" role="row"><span role="columnheader">No.</span><span role="columnheader">選手</span><span role="columnheader">使用武器</span><span role="columnheader">勝利ボーナス点</span><span role="columnheader">自己PR</span></div>
         ${players.map((p, i) => `<div class="prow ${caps.has(p.name) ? "iscap" : ""}" role="row">
           <span class="pno" role="cell">${i + 1}</span>
@@ -3812,7 +3831,7 @@ if (AUD) {
 function audFitBoot() {
   if (LEADER) return;
   const w = document.createElement("div"); w.id = "audFit";
-  [...document.body.children].filter(e => /^(HEADER|MAIN|FOOTER)$/.test(e.tagName)).forEach(e => w.appendChild(e));
+  [...document.body.children].filter(e => /^(MAIN|FOOTER)$/.test(e.tagName))   /* ヘッダーは枠の外：拡大縮小せず横いっぱいに */.forEach(e => w.appendChild(e));
   document.body.prepend(w);
   document.documentElement.classList.add("audfit");
   let raf = 0;
@@ -3827,16 +3846,27 @@ function audFit() {
   const w = $("audFit"); if (!w) return;
   /* 余白が出ないように、中身の高さが画面の高さにちょうど合う横幅を探して拡大・縮小する
      （横幅を狭めるほど中身は縦に伸び、広げるほど縮む） */
-  const MIN = 900, MAX = 4800, vw = innerWidth, vh = innerHeight;
+  const hd = document.querySelector(".site-head"), top = hd ? Math.ceil(hd.getBoundingClientRect().bottom) + 6 : 0;
+  w.style.top = top + "px";
+  const MIN = 900, MAX = 4800, vw = innerWidth, vh = innerHeight - top;
   const hAt = W => { w.style.width = W + "px"; return w.offsetHeight };
-  const over = W => hAt(W) * vw / W > vh;       // この横幅で組むと縦がはみ出すか
-  let W;
-  if (!over(MIN)) W = MIN;                        // 中身がとても少ない：これ以上は大きくしない
-  else if (over(MAX)) W = MAX;                    // 中身がとても多い：いちばん縮めた状態
-  else { let lo = MIN, hi = MAX; for (let i = 0; i < 12; i++) { const mid = (lo + hi) / 2; if (over(mid)) lo = mid; else hi = mid } W = hi }
+  const over = W => hAt(W) * vw / W > vh + 1;   // この横幅で組むと縦がはみ出すか
+  /* いちばん大きく表示できる横幅を探す（折り返しで高さが急に変わることがあるので、いくつか試して選ぶ） */
+  const scAt = W => { const H = hAt(W); return Math.min(vw / W, vh / H) };
+  const cand = [];
+  const test = W => { const H = hAt(W), sc = Math.min(vw / W, vh / H); cand.push({ W, sc, cov: (W * sc) * (H * sc) / (vw * vh) }); return sc };
+  const pts = []; for (let i = 0; i <= 18; i++) pts.push(MIN * Math.pow(MAX / MIN, i / 18));
+  let best = 0, bestSc = -1;
+  pts.forEach((x, i) => { const v = test(x); if (v > bestSc) { bestSc = v; best = i } });
+  const a0 = pts[Math.max(0, best - 1)], a1 = pts[Math.min(pts.length - 1, best + 1)];
+  for (let i = 1; i < 12; i++) test(a0 + (a1 - a0) * i / 12);
+  /* 文字の大きさ（倍率）がほぼ最大のものの中から、画面をいちばん埋める横幅を選ぶ */
+  bestSc = Math.max(...cand.map(c => c.sc));
+  const pick = cand.filter(c => c.sc >= bestSc * .9).sort((x, y) => y.cov - x.cov || y.sc - x.sc)[0];
+  let W = pick.W; bestSc = pick.sc;
   /* 少しの変化では倍率を変えない（演出中に画面が揺れないように） */
   const last = audFitW;
-  if (last && Math.abs(last - W) / W < .03 && !over(last)) W = last;
+  if (last && Math.abs(last - W) / W < .03 && scAt(last) >= bestSc * .97) W = last;
   const H = hAt(W), sc = Math.min(vw / W, vh / H);
   audFitW = W;
   const key = W.toFixed(1) + "/" + sc.toFixed(4);
