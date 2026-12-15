@@ -642,7 +642,11 @@
   .gd-sec h3 { margin: 0 0 6px; font-size: 16px; font-weight: 900; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline }
   .gd-dbody .gd-rtab { grid-template-columns: 1fr }
   .gd-dbody .ops { margin-top: 16px !important }
-  body.gd-menu-on { overflow: hidden }
+  body.gd-menu-on, body.rm-menu-on { overflow: hidden }
+  .rmbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0 14px }
+  .rmbar .rm-st { font-size: 13px; color: var(--fg-3) } .rmbar .rm-sample { margin-left: auto }
+  .rm-drawer .rm-list { grid-template-columns: 1fr }
+  .rm-drawer .gd-sec { border-top: 1px solid var(--line); border-bottom: 0; margin-top: 14px }
   @media (prefers-reduced-motion: reduce) { .gd-dpanel, .gd-scrim { transition: none } }
   /* 表示の切り替え */
   .gd-showbar { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 14px; display: grid; gap: 8px }
@@ -714,6 +718,13 @@
   html.audfit .site-head .wrap { max-width: none; padding-left: 2.2vw; padding-right: 2.2vw }
   #audFit main { padding-bottom: 20px }
   #audFit .sboard, #audFit .sctrl { max-width: none }
+  /* 結果（3列以上）：点数を名前の下に置いて、狭い列でも切れないように */
+  #audFit .rgrid.narrow .rhead { display: none }
+  #audFit .rgrid.narrow .rrow { grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-rows: auto auto; row-gap: 4px }
+  #audFit .rgrid.narrow .rrow > .av { grid-row: 1 / span 2 }
+  #audFit .rgrid.narrow .rrow .rweap { grid-column: 3; grid-row: 1 / span 2 }
+  #audFit .rgrid.narrow .rrow .rpts { grid-column: 2; grid-row: 2; justify-self: start }
+  #audFit .rgrid.narrow .rrow .rname { grid-column: 2; grid-row: 1 }
   /* 観客用画面：ヘッダーと見出しを詰めて、選手の情報に場所を使う */
   html.audfit .site-head .wrap { padding-block: max(4px, .4vw) }
   html.audfit .brand-logo { height: clamp(22px, 1.8vw, 40px); margin: 0 }
@@ -784,6 +795,10 @@
   .lv-gnote b { font-size: 14px } .lv-gnote ul { margin: 6px 0 0; padding-left: 1.2em; font-size: 13px; line-height: 1.6 }
   body.lv-guide-on { overflow: hidden }
   .lv-help-btn { white-space: nowrap }
+  .audpage { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 4px 0 12px; padding: 8px 12px; border: 1px dashed var(--accent); border-radius: 10px; font-size: 14px }
+  .audpage span { margin-right: auto }
+  .audpage-no { font-size: 16px; font-weight: 800; color: var(--fg-3) } .audpage-no b { font-size: 26px; color: var(--accent) }
+  .lv-demo-band { margin: 10px 0 0; padding: 6px 12px; border-radius: 999px; background: var(--kin); color: #2a1e00; font-weight: 900; font-size: 13px; text-align: center }
   .lv-toast { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); z-index: 30; background: var(--sumi); color: #fff; border-radius: 999px; padding: 10px 20px; font-weight: 800; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none }
   .lv-toast.on { opacity: 1 }
   @media (max-width: 640px) { .lv-bar .nm { font-size: 15px } .lv-bar #lvClear { display: none } .lv-q { margin-left: 0; width: 100% } .lv-q input { width: 100% } }
@@ -954,7 +969,8 @@ const KEY = REH ? "splat-draft-v2-reh" : "splat-draft-v2";
 const ROSTER_KEY = "splat-draft-roster";
 /* 観客用画面（配信用）：URL の末尾が #audience のとき。操作はできず、運営用画面の状態を表示するだけ */
 const AUD = location.hash === "#audience";
-const LEADER = (location.hash.match(/^#leader=([A-Za-z0-9_-]{8,})/) || [])[1] || "";
+const LVDEMO = location.hash === "#leader-sample";   // リーダー画面のサンプル（指名には影響しない）
+const LEADER = LVDEMO ? "sample-demo" : (location.hash.match(/^#leader=([A-Za-z0-9_-]{8,})/) || [])[1] || "";
 
 /* API につながらないときに表示するサンプル選手（架空） */
 const SAMPLE_ROSTER = [
@@ -1205,6 +1221,7 @@ function renderSetup() {
       </div>
     </div>
     ${S.source === "sheet" ? `<p class="status ${stCls}"><span class="dot"></span>${esc(st.msg)}</p>` : ""}
+    ${audPageCtlHTML(players.length)}
     ${rosterHtml}
   </section>
 
@@ -1233,6 +1250,7 @@ function renderSetup() {
   document.querySelectorAll("[data-src]").forEach(b => b.onclick = () => { S.source = b.dataset.src; save(); render() });
   if ($("reload")) $("reload").onclick = loadRoster;
   if ($("rosterPng")) $("rosterPng").onclick = e => saveRosterPNG(e.currentTarget);
+  document.querySelectorAll("[data-audpage]").forEach(b => b.onclick = () => { const n = currentPlayers().length; S.audPage = Math.max(0, Math.min(Math.ceil(n / AUD_PAGE) - 1, (S.audPage || 0) + +b.dataset.audpage)); save(); render() });
   if ($("manual")) $("manual").oninput = e => { S.manualText = e.target.value; save(); const f = document.querySelector("#facts .n"); if (f) f.textContent = manualPlayers().length };
   document.querySelectorAll("[data-tcount]").forEach(b => b.onclick = () => { S.teamCount = +b.dataset.tcount; save(); render() });
   document.querySelectorAll("[data-tsize]").forEach(b => b.onclick = () => { S.teamSize = +b.dataset.tsize; save(); render() });
@@ -1326,7 +1344,7 @@ function renderDraft() {
 
   const teamsHtml = S.teams.map((t, i) => {
     const c = COLORS[t.color], mem = membersOf(i);
-    let rows = `<li>${avatar(t.captain, "s")}<span class="nm">${esc(t.captain.name)}</span><span class="cap">C</span>${weaponMini(t.captain)}</li>`;
+    let rows = `<li>${avatar(t.captain, "s")}<span class="nm">${esc(t.captain.name)}</span><span class="cap">L</span>${weaponMini(t.captain)}</li>`;
     S.picks.forEach((pk, k) => {
       if (pk.team !== i) return; const m = S.pool.find(x => x.id === pk.player);
       rows += `<li class="${lastPick === pk.player ? "new" : ""}">${avatar(m, "s")}<span class="nm">${esc(m.name)}</span><span class="no">${k + 1}位</span>${weaponMini(m)}</li>`;
@@ -1341,7 +1359,7 @@ function renderDraft() {
     <section class="panel" style="margin-top:24px">
       <div class="panel-head">
         <h2>結果を保存・コピー</h2>
-        <div class="seg"><span class="toast" id="toast">${toastMsg}</span>${sheetBtnHTML()}<button class="more sm primary" id="pngAll">全チームの画像を保存</button><button class="more sm" id="copy">テキストをコピー</button></div>
+        <div class="seg"><span class="toast" id="toast">${toastMsg}</span>${sheetBtnHTML()}<button class="more sm primary" id="pngOne">全チームを1枚の画像で保存</button><button class="more sm" id="pngAll" title="チームごとの画像をまとめて保存します（ブラウザに複数ファイルの保存を許可するか聞かれることがあります）">チームごとに全部保存</button><button class="more sm" id="copy">テキストをコピー</button></div>
       </div>
       <details class="rtext"><summary>テキストで見る</summary><pre class="result" id="resultText">${esc(resultText())}</pre></details>
     </section>` : "";
@@ -1476,7 +1494,7 @@ async function teamPNG(ti) {
     // 名前の帯
     const nw = 340, nh = 60, ny = my - nh / 2;
     g.font = `900 26px ${PNG_FONT}`; g.textAlign = "left"; g.fillStyle = FG;
-    const tag = cap ? "C" : pk && pk.lottery ? "抽選" : "";
+    const tag = cap ? "L" : pk && pk.lottery ? "抽選" : "";
     const name = fitText(g, p.name, nw - 48 - (tag ? 60 : 0));
     g.fillText(name, colName, my + 1);
     if (tag) {
@@ -1665,20 +1683,48 @@ async function saveAllPNG(btn) {
   for (let i = 0; i < S.teams.length; i++) { await saveTeamPNG(i); await new Promise(r => setTimeout(r, 400)) }
   if (btn) btn.disabled = false;
 }
+/* 全チームを1枚の画像にまとめて保存 */
+async function saveAllOnePNG(btn) {
+  const label = btn ? btn.textContent : "";
+  if (btn) { btn.disabled = true; btn.textContent = "作成中…" }
+  try {
+    const cvs = []; for (let i = 0; i < S.teams.length; i++) cvs.push(await teamPNG(i));
+    const n = cvs.length, cols = n <= 2 ? n : n === 4 ? 2 : 3, rows = Math.ceil(n / cols);
+    const cw = Math.max(...cvs.map(c => c.width)), gap = 24;
+    const rowH = []; for (let r = 0; r < rows; r++) rowH.push(Math.max(...cvs.slice(r * cols, r * cols + cols).map(c => c.height)));
+    const out = document.createElement("canvas");
+    out.width = cols * cw + (cols - 1) * gap; out.height = rowH.reduce((a, h) => a + h, 0) + (rows - 1) * gap;
+    const g = out.getContext("2d");
+    g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#f6f2e8"; g.fillRect(0, 0, out.width, out.height);
+    let y = 0;
+    for (let r = 0; r < rows; r++) { cvs.slice(r * cols, r * cols + cols).forEach((c, k) => g.drawImage(c, k * (cw + gap), y)); y += rowH[r] + gap }
+    const blob = await new Promise(res => out.toBlob(res, "image/png"));
+    if (!blob) throw new Error("画像を作れませんでした");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "ドラフト結果_全チーム.png";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } catch (e) {
+    alertBox("画像を保存できませんでした。選手アイコンを画像のURLで入れている場合は、セル内画像に入れ直すと保存できます。");
+  } finally { if (btn) { btn.disabled = false; btn.textContent = label } }
+}
 function bindResultButtons() {
   document.querySelectorAll("[data-png]").forEach(b => b.onclick = () => saveTeamPNG(+b.dataset.png, b));
   if ($("pngAll")) $("pngAll").onclick = e => saveAllPNG(e.currentTarget);
+  if ($("pngOne")) $("pngOne").onclick = e => saveAllOnePNG(e.currentTarget);
   if ($("sheetWrite")) $("sheetWrite").onclick = e => sheetWrite(e.currentTarget);
 }
 
 /* ---------- 結果：チームごとに「アイコン・名前・使用武器・点数配分」を並べる ---------- */
 function resultTeamsHTML() {
-  return `<section class="rgrid" aria-label="チーム分けの結果">${S.teams.map((t, i) => {
+  /* 観客用画面：チーム数に合わせて列を決め、画面いっぱいに並べる */
+  const n = S.teams.length, cols = n <= 3 ? n : n === 4 ? 2 : n <= 6 ? 3 : 4;
+  return `<section class="rgrid ${AUD && cols >= 3 ? "narrow" : ""}" aria-label="チーム分けの結果" ${AUD ? `style="grid-template-columns:repeat(${cols},minmax(0,1fr))"` : ""}>${S.teams.map((t, i) => {
     const c = COLORS[t.color], picks = S.picks.filter(pk => pk.team === i);
     const members = [{ p: t.captain, cap: true }, ...picks.map(pk => ({ p: S.pool.find(x => x.id === pk.player), pk }))];
     const rows = members.map(({ p, cap, pk }) => `<div class="rrow">
         ${avatar(p, "m")}
-        <span class="rname"><b>${esc(p.name)}</b>${cap ? '<span class="cap">C</span>' : pk && pk.lottery ? '<span class="rtag">抽選</span>' : ""}</span>
+        <span class="rname"><b>${esc(p.name)}</b>${cap ? '<span class="cap">L</span>' : pk && pk.lottery ? '<span class="rtag">抽選</span>' : ""}</span>
         <span class="rweap">${weaponStack(p)}</span>
         <span class="rpts">${ptsMini(p) || '<span class="wnone">—</span>'}</span>
       </div>`).join("");
@@ -1952,7 +1998,7 @@ function renderSimul() {
 
   const teamsHtml = S.teams.map((t, i) => {
     const c = COLORS[t.color], mem = S.picks.filter(p => p.team === i);
-    let rows = `<li>${avatar(t.captain, "s")}<span class="nm">${esc(t.captain.name)}</span><span class="cap">C</span>${weaponMini(t.captain)}</li>`;
+    let rows = `<li>${avatar(t.captain, "s")}<span class="nm">${esc(t.captain.name)}</span><span class="cap">L</span>${weaponMini(t.captain)}</li>`;
     mem.forEach(pk => { const m = S.pool.find(x => x.id === pk.player);
       rows += `<li>${avatar(m, "s")}<span class="nm">${esc(m.name)}</span><span class="no">${pk.round}巡${pk.lottery ? "・抽" : pk.attempt > 1 ? "・外" : ""}</span>${weaponMini(m)}</li>` });
     for (let j = mem.length + 1; j < S.teamSize; j++) rows += `<li class="empty"><span class="av s">—</span><span class="nm">未指名</span></li>`;
@@ -1962,7 +2008,7 @@ function renderSimul() {
   }).join("");
 
   const resultBlock = done && !AUD ? `<section class="panel" style="margin-top:24px"><div class="panel-head"><h2>結果を保存・コピー</h2>
-      ${AUD ? "" : `<div class="seg"><span class="toast" id="toast">${toastMsg}</span>${sheetBtnHTML()}<button class="more sm primary" id="pngAll">全チームの画像を保存</button><button class="more sm" id="copy">テキストをコピー</button></div>`}</div>
+      ${AUD ? "" : `<div class="seg"><span class="toast" id="toast">${toastMsg}</span>${sheetBtnHTML()}<button class="more sm primary" id="pngOne">全チームを1枚の画像で保存</button><button class="more sm" id="pngAll" title="チームごとの画像をまとめて保存します（ブラウザに複数ファイルの保存を許可するか聞かれることがあります）">チームごとに全部保存</button><button class="more sm" id="copy">テキストをコピー</button></div>`}</div>
       <details class="rtext"><summary>テキストで見る</summary><pre class="result" id="resultText">${esc(resultText())}</pre></details></section>` : "";
 
   $("app").innerHTML = done ? `${banner}${resultTeamsHTML()}${resultBlock}` : S.stage === "announce" ? `${banner}${annHtml}${AUD ? "" : rmPanelHTML()}<section class="teams" aria-label="チーム" style="margin-top:24px">${teamsHtml}</section>` : `${banner}${timerHTML()}${statusRow}${AUD ? "" : rmPanelHTML()}${lotHtml}
@@ -2008,21 +2054,32 @@ function renderAudienceSetup() {
   const players = currentPlayers();
   const caps = new Set(S.setupTeams.map(t => t.captain.trim()).filter(Boolean));
   setFacts([[players.length, "人が出場"], [S.teamCount, "チーム"], [S.teamSize, "人 / チーム"]]);
+  const pgFrom = audPageNow(players.length) * AUD_PAGE;
   const teams = S.setupTeams.slice(0, S.teamCount).map(t => { const c = COLORS[t.color];
     return `<span class="nomchip" style="--tc:${c.bg};--tf:${c.fg}"><span class="sw"></span>${esc(t.name)}<b>${t.captain.trim() ? esc(t.captain) : "リーダー未定"}</b></span>` }).join("");
   $("app").innerHTML = `
     <section class="panel"><div class="panel-head"><h2>チームとリーダー</h2></div><div class="nomrow" style="margin:0">${teams}</div></section>
-    <section class="panel" style="margin-top:24px"><div class="panel-head"><h2>出場選手</h2></div>
-      ${players.length ? `<div class="plist ${AUD && players.length > 8 ? "aud2" : ""}" role="table" aria-label="出場選手" ${AUD && players.length > 8 ? `style="grid-template-columns:1fr 1fr;grid-template-rows:repeat(${Math.ceil(players.length / 2)},auto)"` : ""}>
+    <section class="panel" style="margin-top:24px"><div class="panel-head"><h2>出場選手</h2>${players.length > AUD_PAGE ? `<span class="audpage-no"><b>${pgFrom + 1}〜${Math.min(players.length, pgFrom + AUD_PAGE)}</b> 人目 / ${players.length}人</span>` : ""}</div>
+      ${players.length ? `<div class="plist" role="table" aria-label="出場選手">
         <div class="prow phd" role="row"><span role="columnheader">No.</span><span role="columnheader">選手</span><span role="columnheader">使用武器</span><span role="columnheader">勝利ボーナス点</span><span role="columnheader">自己PR</span></div>
-        ${players.map((p, i) => `<div class="prow ${caps.has(p.name) ? "iscap" : ""}" role="row">
+        ${players.slice(pgFrom, pgFrom + AUD_PAGE).map((p, k) => { const i = pgFrom + k; return `<div class="prow ${caps.has(p.name) ? "iscap" : ""}" role="row">
           <span class="pno" role="cell">${i + 1}</span>
           <span class="pwho" role="cell">${avatar(p, "m")}<span class="pn">${caps.has(p.name) ? "<small>LEADER</small>" : ""}${esc(p.name)}</span></span>
           <span class="pweap" role="cell">${weaponChips(p)}</span>
           <span class="ppts" role="cell">${ptsMini(p, false)}</span>
-          <span class="ppr" role="cell">${p.pr ? esc(p.pr) : '<span class="wnone">—</span>'}</span></div>`).join("")}</div>`
+          <span class="ppr" role="cell">${p.pr ? esc(p.pr) : '<span class="wnone">—</span>'}</span></div>` }).join("")}</div>`
       : '<p class="hint">出場選手を読み込んでいます…</p>'}
     </section>`;
+}
+/* 準備の観客用画面：選手を10人ずつ見せる（運営がページを送る） */
+const AUD_PAGE = 10;
+function audPageNow(n) { const pages = Math.max(1, Math.ceil(n / AUD_PAGE)); return Math.min(Math.max(0, S.audPage || 0), pages - 1) }
+function audPageCtlHTML(n) {
+  if (n <= AUD_PAGE) return "";
+  const pg = audPageNow(n), pages = Math.ceil(n / AUD_PAGE), a = pg * AUD_PAGE + 1, b = Math.min(n, a + AUD_PAGE - 1);
+  return `<div class="audpage"><span>観客用画面：<b>${a}〜${b}人目</b>を表示中（${pg + 1} / ${pages}）</span>
+    <button class="more sm" data-audpage="-1" ${pg === 0 ? "disabled" : ""}>◀ 前の${AUD_PAGE}人</button>
+    <button class="more sm primary" data-audpage="1" ${pg >= pages - 1 ? "disabled" : ""}>次の${AUD_PAGE}人 ▶</button></div>`;
 }
 function openAudience() {
   const url = location.href.split("#")[0] + "#audience";
@@ -2597,12 +2654,29 @@ function rmPanelHTML() {
       <input class="rm-url" readonly value="${esc(leaderURL(i))}" aria-label="${esc(t.name)}の指名URL">
       <button class="more sm" data-rmcopy="${i}">コピー</button></li>`;
   }).join("");
-  const open = S.rm.lost || (rmOpen ?? (S.round === 1 && S.attempt === 1));
-  return `<details class="rmbox" id="rmBox" ${open ? "open" : ""}><summary><b>リーダー用の指名URL</b><span class="rm-st" id="rmStatus">${rmStatusText()}</span></summary>
+  const open = !!(S.rm.lost || rmOpen);
+  return `<div class="rmbar"><button class="more sm gd-burger" id="rmMenuBtn" aria-expanded="${open}" aria-controls="rmDrawer"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>リーダー用の指名URL</button>
+      <span class="rm-st" id="rmStatus">${rmStatusText()}</span>${lvSampleBtnHTML()}</div>
+    <div class="gd-drawer rm-drawer ${open ? "open" : ""}" id="rmDrawer"><div class="gd-scrim" data-rmclose></div>
+    <aside class="gd-dpanel" role="dialog" aria-modal="true" aria-label="リーダー用の指名URL">
+      <header><b>リーダー用の指名URL</b><button class="more sm" data-rmclose aria-label="閉じる">閉じる ✕</button></header>
+      <div class="gd-dbody">
     <p class="hint">各チームのリーダーに、そのチームのURLだけを送ってください（URLを知っている人はそのチームとして指名できます）。リーダーが指名すると「指名済み」になり、全チームそろったら「指名を発表する」で公開します。運営が選手を押して代わりに入力することもできます。</p>
     <ul class="rm-list">${rows}</ul>
-    <div class="rm-foot">${S.rm.lost ? '<button class="more sm primary" id="rmTake">この画面で受付を作り直す</button>' : ""}<span class="toast" id="rmToast"></span><button class="more sm" id="rmCopyAll">全チーム分をまとめてコピー</button></div></details>`;
+    <div class="rm-foot">${S.rm.lost ? '<button class="more sm primary" id="rmTake">この画面で受付を作り直す</button>' : ""}<span class="toast" id="rmToast"></span><button class="more sm" id="rmCopyAll">全チーム分をまとめてコピー</button></div>
+    <div class="gd-sec"><h3>リーダー画面のサンプル</h3><p class="hint">観客にリーダー画面を見せたいときに使います。実際の指名には影響しません（指名しても送信されません）。</p><div class="gd-act">${lvSampleBtnHTML(true)}</div></div>
+    </div></aside></div>`;
 }
+/* リーダー画面のサンプル（観客に見せる用・指名には影響しない） */
+function lvSampleBtnHTML(big) { return `<button class="more sm ${big ? "" : "rm-sample"}" data-lvsample>リーダー画面のサンプルを開く</button>` }
+function lvSampleOpen() { window.open(location.pathname + location.search + "#leader-sample", "leaderSample", "width=430,height=880") }
+function rmMenuSet(on) {
+  rmOpen = on;
+  const d = $("rmDrawer"); if (d) d.classList.toggle("open", on);
+  document.body.classList.toggle("rm-menu-on", on);
+  const b = $("rmMenuBtn"); if (b) b.setAttribute("aria-expanded", on);
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape" && rmOpen) rmMenuSet(false) });
 function rmBind() {
   const flash = msg => { const t = $("rmToast"); if (t) { t.textContent = msg; t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 1800) } };
   const copy = (text, msg) => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => flash(msg), () => {
@@ -2613,7 +2687,10 @@ function rmBind() {
   if ($("rmCopyAll")) $("rmCopyAll").onclick = () => copy(S.teams.map((t, i) => `【${t.name}】リーダー：${t.captain.name}\n${leaderURL(i)}`).join("\n\n"), "全チーム分をコピーしました");
   document.querySelectorAll(".rm-url").forEach(el => el.onfocus = () => el.select());
   if ($("rmTake")) $("rmTake").onclick = () => { S.rm.lost = false; S.rm.ready = false; S.rm.sent = null; rmView.err = ""; save(); render(); rmTick() };
-  if ($("rmBox")) $("rmBox").ontoggle = e => { rmOpen = e.target.open };
+  if ($("rmMenuBtn")) $("rmMenuBtn").onclick = () => rmMenuSet(!rmOpen);
+  document.querySelectorAll("[data-rmclose]").forEach(b => b.onclick = () => rmMenuSet(false));
+  document.querySelectorAll("[data-lvsample]").forEach(b => b.onclick = lvSampleOpen);
+  document.body.classList.toggle("rm-menu-on", !!(S.rm && (S.rm.lost || rmOpen)) && !!$("rmDrawer"));
 }
 
 /* ===== リーダー画面（#leader=合言葉）：自分のチームの指名だけができる ===== */
@@ -2755,7 +2832,7 @@ function lvRender() {
   lvSet("lvTeam", st && st.ok && ms.length ? `<div class="rteam lv-team" style="--tc:var(--lv-tc);--tf:var(--lv-tf)">
       <div class="rteam-h"><b>${esc(st.team.name)}</b>${teamPts(ms)}</div>
       <div class="rhead"><span></span><span>選手</span><span>使用武器</span><span>勝利ボーナス点</span></div>
-      ${ms.map((p, i) => `<div class="rrow">${avatar(p, "m")}<span class="rname"><b>${esc(p.name)}</b>${i === 0 ? '<span class="cap">C</span>' : ""}</span>
+      ${ms.map((p, i) => `<div class="rrow">${avatar(p, "m")}<span class="rname"><b>${esc(p.name)}</b>${i === 0 ? '<span class="cap">L</span>' : ""}</span>
         <span class="rweap">${weaponStack(p)}</span><span class="rpts">${ptsMini(p) || '<span class="wnone">—</span>'}</span></div>`).join("")}
     </div>` : `<p class="note">${st && st.ok ? "受付が始まると、チームのメンバーが表示されます。" : ""}</p>`);
   $("lvTeamBox").hidden = !(st && st.ok);
@@ -2824,7 +2901,23 @@ function lvGuide(on) {
   } else { el.hidden = true; document.body.classList.remove("lv-guide-on"); lvGuideTab = null; try { localStorage.setItem(LV_GUIDE_KEY, "1") } catch (e) { } const b = $("lvHelpBtn"); if (b) b.focus() }
 }
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("lvGuide") && !$("lvGuide").hidden) lvGuide(false) });
+/* サンプル：サーバーには何も送らず、この画面の中だけで動かす */
+function lvDemoSetup() {
+  const c = COLORS[0], cap = { id: "demo-cap", name: "サンプルリーダー", weapons: [] }, demo = { nom: null };
+  let players = []; const cache = readCache();
+  players = cache && cache.players && cache.players.length ? cache.players : SAMPLE_ROSTER;
+  if (!(cache && cache.players && cache.players.length) && API_URL) fetchPlayers().then(b => { if (b && Array.isArray(b.players)) { players = normalize(b.players); L.rid = null; lvLoad() } }).catch(() => { });
+  lvCall = async p => {
+    await new Promise(r => setTimeout(r, 150));
+    if (p.action === "lnom") { demo.nom = p.pid || null; return { ok: true } }
+    return { ok: true, team: { name: "サンプルチーム", captain: cap.name, bg: c.bg, fg: c.fg }, round: { rid: "demo1", label: "第1巡", open: true, mine: true },
+      members: [cap.name], nom: demo.nom, nomBy: demo.nom ? "leader" : null, players: p.known === "demo1" ? undefined : players, memberPlayers: [cap] };
+  };
+  syncPost = async p => p.action === "timer" ? { ok: true, timer: { rid: "demo1", left: 120000 - Date.now() % 120000, stopped: false } } : { ok: true, pick: null };
+  document.title = ".ink鯖ドラフト甲子園 リーダー画面（サンプル）";
+}
 function leaderBoot() {
+  if (LVDEMO) lvDemoSetup();
   setInterval(lvTick, 200);
   setTimeout(lvPickLoad, 800); setInterval(() => { if (!document.hidden && !L.busy) lvPickLoad() }, 4000);
   document.body.classList.add("leader");
@@ -2846,8 +2939,9 @@ function leaderBoot() {
     <div class="lv-toast" id="lvToast" role="status"></div>
     <div class="lv-guide" id="lvGuide" hidden></div>`;
   /* はじめて開いたときは使い方を出す */
-  let seen = false; try { seen = localStorage.getItem(LV_GUIDE_KEY) === "1" } catch (e) { }
+  let seen = LVDEMO; try { seen = seen || localStorage.getItem(LV_GUIDE_KEY) === "1" } catch (e) { }
   if (!seen) setTimeout(() => lvGuide(true), 600);
+  if (LVDEMO) $("app").insertAdjacentHTML("afterbegin", '<div class="lv-demo-band">サンプル画面 ・ 実際の指名には影響しません</div>');
   $("lvQ").addEventListener("input", () => { L.memo.lvList = null; lvRender() });
   $("lvList").addEventListener("click", e => {
     const row = e.target.closest(".prow[data-id]"); if (!row || !lvCan()) return;
@@ -2858,7 +2952,7 @@ function leaderBoot() {
     const row = e.target.closest(".prow[data-id]"); if (!row) return;
     e.preventDefault(); row.click();
   });
-  if (!API_URL) { L.st = { ok: false, msg: "このツールにスプレッドシートのURLが設定されていません。" }; lvRender(); return }
+  if (!API_URL && !LVDEMO) { L.st = { ok: false, msg: "このツールにスプレッドシートのURLが設定されていません。" }; lvRender(); return }
   lvRender(); lvLoad();
   L.iv = setInterval(() => { if (!L.busy && !document.hidden && !L.slow) lvLoad() }, 4000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) lvLoad() });
@@ -3570,7 +3664,7 @@ function gdTeamInfoHTML(name) {
   const games = g.m.map((m, i) => [m, i]).filter(([m]) => m.a === name || m.b === name);
   return `<section class="gd-tinfo ${AUD ? "aud" : ""}" style="--tc:${t.color.bg};--tf:${t.color.fg}">
     <div class="rteam"><div class="rteam-h"><b>${esc(name)}</b>${teamPts(ms)}</div>
-      ${ms.length ? ms.map((p, i) => `<div class="gd-tm">${avatar(p, "l")}<span class="nm"><b>${esc(p.name)}</b>${i === 0 ? '<span class="cap">C</span>' : ""}</span>
+      ${ms.length ? ms.map((p, i) => `<div class="gd-tm">${avatar(p, "l")}<span class="nm"><b>${esc(p.name)}</b>${i === 0 ? '<span class="cap">L</span>' : ""}</span>
         <span class="wp">${weaponStack(p)}</span><span class="pp">${ptsMini(p) || '<span class="wnone">—</span>'}</span><span class="pr">${p.pr ? esc(p.pr) : ""}</span></div>`).join("")
       : '<p class="note">メンバーの情報がありません（スプレッドシートの選手名とチーム表の名前を確認してください）。</p>'}</div>
     <div class="gd-tside">
