@@ -125,6 +125,9 @@
   .team { border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); overflow: hidden; display: flex; flex-direction: column; transition: box-shadow .2s }
   .team.on { box-shadow: 0 0 0 2px var(--tc), 0 8px 30px -10px var(--tc) }
   .team h3 { font-size: 17px; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px }
+  .team h3 .tnm { display: inline-flex; align-items: center; gap: 8px; min-width: 0 }
+  .team h3 .nst { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.85); color: var(--fg-3); white-space: nowrap }
+  .team h3 .nst.ok { background: var(--sumi); color: #fff }
   .team h3 small { font-family: var(--f-num); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums }
   .team ol { list-style: none; margin: 0; padding: 10px 16px 14px; display: grid; gap: 7px }
   .team li { display: flex; gap: 8px; align-items: baseline; min-width: 0; flex-wrap: wrap }
@@ -671,11 +674,11 @@
   /* チーム紹介 */
   .gd-tinfo { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(240px, 1fr); gap: 16px; align-items: start }
   .gd-tinfo .rteam-h b { font-size: 26px }
-  .gd-tm { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto auto; grid-template-rows: auto auto; align-items: center; gap: 4px 16px; padding: 10px 16px }
-  .gd-tm > .av { grid-row: 1 / span 2 } .gd-tm .nm { grid-column: 2; white-space: nowrap; overflow: hidden }
-  .gd-tm .nm b { overflow: hidden; text-overflow: ellipsis }
-  .gd-tm .wp { grid-column: 3; grid-row: 1 / span 2 } .gd-tm .pp { grid-column: 4; grid-row: 1 / span 2; white-space: nowrap }
-  .gd-tm .pp .pt { flex: none } .gd-tm .pr { grid-column: 2; grid-row: 2; align-self: start }
+  .gd-tm { display: flex; align-items: center; gap: 16px; padding: 10px 16px }
+  .gd-tm > .av { flex: none }
+  .gd-tm .mn { flex: 1; min-width: 0; display: grid; gap: 4px }
+  .gd-tm .nm { white-space: nowrap; overflow: hidden } .gd-tm .nm b { overflow: hidden; text-overflow: ellipsis }
+  .gd-tm .wp, .gd-tm .pp { flex: none } .gd-tm .pp { white-space: nowrap } .gd-tm .pp .pt { flex: none }
   .gd-tm + .gd-tm { border-top: 1px dashed var(--line) }
   .gd-tm .nm { display: flex; align-items: center; gap: 8px; min-width: 0 } .gd-tm .nm b { font-size: 19px; font-weight: 900 }
   .gd-tm .cap { flex: none; font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: var(--accent); color: var(--accent-ink) }
@@ -689,7 +692,7 @@
   .gd-tgames li .no { font-weight: 900; font-size: 13px; color: var(--fg-3) }
   .gd-tgames li.now { border: 2px solid var(--accent) } .gd-tgames li.now .st { color: var(--accent) } .gd-tgames li.done { opacity: .55 }
   .gd-tdot { display: inline-block; width: .7em; height: .7em; border-radius: 50%; margin-right: .3em; vertical-align: .05em }
-  @media (max-width: 1000px) { body:not(.aud) .gd-tinfo { grid-template-columns: 1fr } body:not(.aud) .gd-tm { grid-template-columns: 56px minmax(0, 1fr); grid-template-rows: none; row-gap: 6px } body:not(.aud) .gd-tm .wp, body:not(.aud) .gd-tm .pp, body:not(.aud) .gd-tm .pr { grid-column: 2; grid-row: auto } }
+  @media (max-width: 1000px) { body:not(.aud) .gd-tinfo { grid-template-columns: 1fr } body:not(.aud) .gd-tm { flex-wrap: wrap } }
   .lv-rules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0 }
   .lv-rules .more { padding: 14px 4px; font-size: 16px }
   .lv-sched { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
@@ -732,16 +735,28 @@
   #audFit .clock .count { font-size: 18px }
   #audFit .nomrow { margin: 8px 0 !important }
   /* 試合：対戦カードを低く、その下に両チームのメンバー */
-  #audFit .gd-head.aud { padding: 10px 16px; align-items: start }
+  #audFit .gd-head.aud { padding: 10px 16px; align-items: start; margin-top: 14px }
+  #audFit .gd-games { margin-top: 0 }
+  /* 試合カード（第1〜3試合）を低く */
+  #audFit .gd-card header { padding: 6px 12px; border-bottom-width: 3px }
+  #audFit .gd-card header b { font-size: 16px }
+  #audFit .gd-body { padding: 8px 12px; gap: 6px }
+  #audFit .gd-wait { margin: 4px 0 }
+  #audFit .gd-stage img, #audFit .gd-reel img { aspect-ratio: 21 / 9 }
+  #audFit .gd-rules { gap: 4px } #audFit .gd-rules .gd-tc { padding: 2px 10px; font-size: 12px }
+  #audFit .gd-rules > span { font-size: 14px }
+  #audFit .gd-head.aud .gd-tc.big { font-size: 17px; padding: 5px 16px }
   #audFit .gd-head.aud .gd-team { flex-direction: column; align-items: stretch; gap: 8px }
   #audFit .gd-head.aud .gd-team:first-child, #audFit .gd-head.aud .gd-team:last-of-type { justify-content: flex-start; flex-direction: column }
   #audFit .gd-head.aud .gd-vs { align-self: center }
   .gd-mem { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px }
-  .gd-mem li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 8px; background: var(--bg) }
-  .gd-mem .av.s { width: 34px; height: 34px }
-  .gd-mem b { font-size: 16px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-  .gd-mem b small { font-size: 10px; font-weight: 800; padding: 1px 6px; margin-left: 6px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); vertical-align: 2px }
-  .gd-mem .ws { display: flex; gap: 2px } .gd-mem .ws img { width: 34px; height: 34px; object-fit: contain }
+  .gd-mem { grid-template-columns: minmax(0, 1fr) }
+  .gd-mem li { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 8px; background: var(--bg); min-width: 0 }
+  .gd-mem .av { flex: none; width: 34px; height: 34px }
+  .gd-mem .gmn { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 900 }
+  .gd-mem .gmn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .gd-mem .gmn small { flex: none; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: var(--accent); color: var(--accent-ink) }
+  .gd-mem .gmw { flex: none; display: flex; gap: 2px } .gd-mem .gmw img { flex: none; width: 36px; height: 36px; object-fit: contain }
   /* 結果（3列以上）：点数を名前の下に置いて、狭い列でも切れないように */
   #audFit .rgrid.narrow .rhead { display: none }
   #audFit .rgrid.narrow .rrow { grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-rows: auto auto; row-gap: 4px }
@@ -754,7 +769,10 @@
   html.audfit .brand-logo { height: clamp(22px, 1.8vw, 40px); margin: 0 }
   #audFit .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: end; padding-block: 12px 10px }
   #audFit .hero .eyebrow { grid-column: 1 }
-  #audFit .hero h1 { grid-column: 1; font-size: 30px; margin: 2px 0 0 }
+  #audFit .hero h1 { grid-column: 1; font-size: 24px; margin: 0 }
+  #audFit .hero .eyebrow { font-size: 10px }
+  #audFit .hero { padding-block: 8px 8px !important }
+  #audFit .fact .n { font-size: 20px } #audFit .fact .l { font-size: 11px }
   #audFit #heroSub { display: none }
   #audFit .hero .facts { grid-column: 2; grid-row: 1 / span 2; margin: 0; padding: 0; border: 0; justify-content: flex-end }
   /* 準備の観客用画面：選手一覧を2列にして、1人を2段（名前・武器・点 ／ 自己PR）で見せる */
@@ -1952,7 +1970,7 @@ function renderSimul() {
     banner = `<div class="clock" style="background:${c ? c.bg : "var(--surface-2)"};color:${c ? c.fg : "var(--fg)"}"><div class="who"><small>${esc(stageName)} ・ 入力中</small><strong>${at ? esc(at.name) + "（" + esc(at.captain.name) + "）" : "チームを選んでください"}</strong></div><div class="count">${nominated}<small>/ ${pend.length} チーム指名済み</small></div></div>`;
   }
 
-  const statusRow = done || S.stage !== "nominate" ? "" : `<div class="nomrow">${pend.map(i => {
+  const statusRow = done || S.stage !== "nominate" || AUD ? "" : `<div class="nomrow">${pend.map(i => {
     const t = S.teams[i], c = COLORS[t.color], has = S.noms[i] != null;
     const label = has ? (hideNames ? "指名済み" : esc(S.pool.find(p => p.id === S.noms[i]).name)) : "未指名";
     return AUD
@@ -2033,8 +2051,11 @@ function renderSimul() {
       rows += `<li>${avatar(m, "s")}<span class="nm">${esc(m.name)}</span><span class="no">${pk.round}巡${pk.lottery ? "・抽" : pk.attempt > 1 ? "・外" : ""}</span>${weaponMini(m)}</li>` });
     for (let j = mem.length + 1; j < S.teamSize; j++) rows += `<li class="empty"><span class="av s">—</span><span class="nm">未指名</span></li>`;
     const sel = !AUD && !done && S.stage === "nominate" && pend.includes(i);
+    /* 観客用画面：指名の状況をチーム名の右に */
+    const has = S.noms[i] != null;
+    const nst = AUD && !done && S.stage === "nominate" && pend.includes(i) ? `<span class="nst ${has ? "ok" : ""}">${has ? (hideNames ? "指名済み" : esc(S.pool.find(p => p.id === S.noms[i]).name)) : "未指名"}</span>` : "";
     return `<div class="team ${i === S.active && sel ? "on" : ""} ${sel ? "selectable" : ""}" ${sel ? `data-active="${i}" role="button" tabindex="0"` : ""} style="--tc:${c.bg}">
-      <h3 style="background:${c.bg};color:${c.fg}">${esc(t.name)}<small>${mem.length + 1}/${S.teamSize}</small></h3>${teamPts([t.captain, ...mem.map(pk => S.pool.find(x => x.id === pk.player))])}<ol>${rows}</ol></div>`;
+      <h3 style="background:${c.bg};color:${c.fg}"><span class="tnm">${esc(t.name)}${nst}</span><small>${mem.length + 1}/${S.teamSize}</small></h3>${teamPts([t.captain, ...mem.map(pk => S.pool.find(x => x.id === pk.player))])}<ol>${rows}</ol></div>`;
   }).join("");
 
   const resultBlock = done && !AUD ? `<section class="panel" style="margin-top:24px"><div class="panel-head"><h2>結果を保存・コピー</h2>
@@ -2113,7 +2134,7 @@ function audPageCtlHTML(n) {
 }
 function openAudience() {
   const url = location.href.split("#")[0] + "#audience";
-  const w = window.open(url, "splat-draft-audience", "width=1280,height=860");
+  const w = window.open(url, "splat-draft-audience", "width=1280,height=720");
   if (!w) alertBox("ポップアップがブロックされました。ブラウザのアドレスバーで、ポップアップを許可してください。");
 }
 function alertBox(msg) {
@@ -2699,7 +2720,7 @@ function rmPanelHTML() {
 }
 /* リーダー画面のサンプル（観客に見せる用・指名には影響しない） */
 function lvSampleBtnHTML(big) { return `<button class="more sm ${big ? "" : "rm-sample"}" data-lvsample>リーダー画面のサンプルを開く</button>` }
-function lvSampleOpen() { window.open(location.pathname + location.search + "#leader-sample", "leaderSample", "width=1280,height=860") }
+function lvSampleOpen() { window.open(location.pathname + location.search + "#leader-sample", "leaderSample", "width=1280,height=720") }
 function rmMenuSet(on) {
   rmOpen = on;
   const d = $("rmDrawer"); if (d) d.classList.toggle("open", on);
@@ -3680,7 +3701,7 @@ function renderGame() {
   const ni = gdNextIdx(), nm = g.m[ni];
   const next = !AUD && fin && nm ? `<div class="gd-act"><button class="more primary" id="gdNext">次の対戦へ（第${ni + 1}戦 ${esc(nm.a)} vs ${esc(nm.b)}・${esc(gdRoom(nm))}）</button></div>` : "";
   const manualNote = !AUD && gdManual(m) ? `<p class="note gd-mnote"><b>${esc(gdRoom(m))}</b>の対戦です。観客画面には配信卓の対戦（第${gdAudIdx() + 1}戦）が出たままです。</p>` : "";
-  const html = `${AUD ? "" : gdShowBarHTML() + gdDrawerHTML(pool)}${list}${manualNote}<div data-gdview="match">${head}<section class="gd-games">${[0, 1, 2].map(k => gdCardHTML(m, k)).join("")}</section></div>${next}`;
+  const html = `${AUD ? "" : gdShowBarHTML() + gdDrawerHTML(pool)}${list}${manualNote}<div data-gdview="match">${AUD ? "" : head}<section class="gd-games">${[0, 1, 2].map(k => gdCardHTML(m, k)).join("")}</section>${AUD ? head : ""}</div>${next}`;
   /* 中身が変わらないときは描き直さない（画像のちらつき防止） */
   if (html === gdLastHTML && $("app").querySelector(".gd-games")) return;
   gdLastHTML = html; gdGen++;
@@ -3715,7 +3736,7 @@ function gdBySlot(list) { return list.slice().sort(([a, i], [b, j]) => (a.slot |
 function gdMemHTML(name) {
   const ms = gdTeam(name).members.filter(Boolean);
   if (!ms.length) return "";
-  return `<ul class="gd-mem">${ms.map((p, i) => `<li>${avatar(p, "s")}<b>${esc(p.name)}${i === 0 ? "<small>L</small>" : ""}</b><span class="ws">${(p.weapons || []).map(n => { const w = weaponOf(n); return w.known ? `<img src="${w.img}" alt="${esc(n)}" title="${esc(n)}">` : "" }).join("")}</span></li>`).join("")}</ul>`;
+  return `<ul class="gd-mem">${ms.map((p, i) => `<li>${avatar(p, "s")}<b class="gmn"><span>${esc(p.name)}</span>${i === 0 ? "<small>L</small>" : ""}</b><span class="gmw">${(p.weapons || []).map(n => { const w = weaponOf(n); return w.known ? `<img src="${w.img}" alt="${esc(n)}" title="${esc(n)}" width="36" height="36">` : "" }).join("")}</span></li>`).join("")}</ul>`;
 }
 function gdSchedHTML() {
   const g = S.gd, rooms = GD_ROOMS.filter(r => g.m.some(m => gdRoom(m) === r));
@@ -3731,8 +3752,8 @@ function gdTeamInfoHTML(name) {
   const games = gdBySlot(g.m.map((m, i) => [m, i]).filter(([m]) => m.a === name || m.b === name));
   return `<section class="gd-tinfo ${AUD ? "aud" : ""}" style="--tc:${t.color.bg};--tf:${t.color.fg}">
     <div class="rteam"><div class="rteam-h"><b>${esc(name)}</b>${teamPts(ms)}</div>
-      ${ms.length ? ms.map((p, i) => `<div class="gd-tm">${avatar(p, "l")}<span class="nm"><b>${esc(p.name)}</b>${i === 0 ? '<span class="cap">L</span>' : ""}</span>
-        <span class="wp">${weaponStack(p)}</span><span class="pp">${ptsMini(p) || '<span class="wnone">—</span>'}</span><span class="pr">${p.pr ? esc(p.pr) : ""}</span></div>`).join("")
+      ${ms.length ? ms.map((p, i) => `<div class="gd-tm">${avatar(p, "l")}<div class="mn"><span class="nm"><b>${esc(p.name)}</b>${i === 0 ? '<span class="cap">L</span>' : ""}</span>${p.pr ? `<span class="pr">${esc(p.pr)}</span>` : ""}</div>
+        <span class="wp">${weaponStack(p)}</span><span class="pp">${ptsMini(p) || '<span class="wnone">—</span>'}</span></div>`).join("")
       : '<p class="note">メンバーの情報がありません（スプレッドシートの選手名とチーム表の名前を確認してください）。</p>'}</div>
     <div class="gd-tside">
       ${AUD ? "" : `<p class="gd-trule">第3試合の指定ルール：<b>${esc(g.rules[name] || "未定")}</b><span class="hint">（運営画面だけに表示）</span></p>`}
