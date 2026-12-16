@@ -1474,7 +1474,11 @@ async function teamPNG(ti) {
     g.fillText("勝利ボーナス点", x - 6, top + HEAD / 2 + 1); g.globalAlpha = 1;
   }
   // 列の見出し
-  const colName = cx + 100, colWeap = cx + 470, colPts = cx + cw - 26;
+  const colName = cx + 100, colWeap = cx + 400, colPts = cx + cw - 26;
+  /* 点数の列の幅（いちばん広い行）を先に測り、武器はその手前に収める */
+  g.font = `900 22px ${PNG_FONT}`;
+  const ptsW = Math.max(0, ...members.map(({ p }) => hasPts(p) ? PT_RULES.reduce((a, r) => { const val = p.pts[r.k]; return a + 40 + g.measureText(val == null ? "-" : String(val)).width + 14 + 8 }, 0) : 0));
+  const slotW = Math.min(112, Math.max(72, (colPts - ptsW - 24 - colWeap) / 3));
   g.fillStyle = ACC; g.font = `800 15px ${PNG_FONT}`; g.textAlign = "left";
   const ly = top + HEAD + LAB / 2 + 2;
   g.fillText("選手", colName + 4, ly); g.fillText("使用武器", colWeap, ly);
@@ -1492,7 +1496,7 @@ async function teamPNG(ti) {
     else { g.fillStyle = FG; g.font = `900 24px ${PNG_FONT}`; g.textAlign = "center"; g.fillText([...p.name][0] || "?", ax, my + 1) }
     g.restore();
     // 名前の帯
-    const nw = 340, nh = 60, ny = my - nh / 2;
+    const nw = colWeap - colName + 32, nh = 60, ny = my - nh / 2;
     g.font = `900 26px ${PNG_FONT}`; g.textAlign = "left"; g.fillStyle = FG;
     const tag = cap ? "L" : pk && pk.lottery ? "抽選" : "";
     const name = fitText(g, p.name, nw - 48 - (tag ? 60 : 0));
@@ -1505,11 +1509,11 @@ async function teamPNG(ti) {
     }
     // 使用武器：武器画像の下にサブ・スペシャル
     (p.weapons || []).slice(0, 3).forEach((n, j) => {
-      const w = weaponOf(n), bx = colWeap + j * 112;
-      if (!w.known) { g.fillStyle = FG3; g.font = `700 13px ${PNG_FONT}`; g.textAlign = "left"; g.fillText(fitText(g, n, 104), bx, my); return }
-      const wi = imgs[w.img]; if (wi) g.drawImage(wi, bx + 22, y + 10, 56, 56);
+      const w = weaponOf(n), bx = colWeap + j * slotW, off = (slotW - 68) / 2;
+      if (!w.known) { g.fillStyle = FG3; g.font = `700 13px ${PNG_FONT}`; g.textAlign = "left"; g.fillText(fitText(g, n, slotW - 8), bx, my); return }
+      const wi = imgs[w.img]; if (wi) g.drawImage(wi, bx + off + 6, y + 10, 56, 56);
       [w.subImg, w.spImg].forEach((s, q) => {
-        const kx = bx + 20 + q * 32, ky = y + 68;
+        const kx = bx + off + 4 + q * 32, ky = y + 68;
         rr(g, kx, ky, 28, 28, 6); g.fillStyle = SUMI; g.fill();
         const ki = imgs[s]; if (ki) g.drawImage(ki, kx + 2, ky + 2, 24, 24);
       });
@@ -2669,7 +2673,7 @@ function rmPanelHTML() {
 }
 /* リーダー画面のサンプル（観客に見せる用・指名には影響しない） */
 function lvSampleBtnHTML(big) { return `<button class="more sm ${big ? "" : "rm-sample"}" data-lvsample>リーダー画面のサンプルを開く</button>` }
-function lvSampleOpen() { window.open(location.pathname + location.search + "#leader-sample", "leaderSample", "width=430,height=880") }
+function lvSampleOpen() { window.open(location.pathname + location.search + "#leader-sample", "leaderSample", "width=1280,height=860") }
 function rmMenuSet(on) {
   rmOpen = on;
   const d = $("rmDrawer"); if (d) d.classList.toggle("open", on);
