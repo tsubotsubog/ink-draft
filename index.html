@@ -3574,10 +3574,12 @@ function gdResetHTML() {
   const btn = (k, l) => `<button class="more sm ${gdResetArm === k ? "armed" : ""}" data-gdreset="${k}">${gdResetArm === k ? "もう一度押すとリセットします" : l}</button>`;
   return `<details class="panel gd-pool" data-gdd="reset" ${gdResetArm || gdOpen.reset ? "open" : ""}><summary><b>試合結果のリセット</b><span class="hint">ステージ・ルール・カウントを消して、やり直せます</span></summary>
     <p class="hint">ツールの記録と、「試合結果」シートの対戦表のカウントの両方を消します（チーム表は消しません）。</p>
-    <div class="gd-act">${btn("cur", `この対戦（第${g.cur + 1}戦）をリセット`)}${btn("all", "すべての対戦をリセット")}</div></details>`;
+    <div class="gd-act">${btn("cur", `この対戦（第${g.cur + 1}戦）をリセット`)}${btn("all", "すべての対戦をリセット")}</div>
+    <p class="hint" style="margin-top:12px"><b>試合日を全てリセット</b>：すべての対戦の結果に加えて、第3試合の指定ルール（各チームが選んだルール）と締め切りも消し、ドラフト終了直後の状態に戻します。部屋割り・第◯試合・ステージ候補はそのまま残します。リーダー画面も数秒で元に戻ります。</p>
+    <div class="gd-act">${btn("day", "試合日を全てリセット")}</div></details>`;
 }
 async function gdReset(which) {
-  const g = S.gd, idx = which === "all" ? g.m.map((_, i) => i) : [g.cur];
+  const g = S.gd, idx = which === "cur" ? [g.cur] : g.m.map((_, i) => i);
   const writes = [];
   idx.forEach(i => {
     const m = g.m[i];
@@ -3586,9 +3588,18 @@ async function gdReset(which) {
     Object.keys(gdEdit).forEach(key => { if (key.startsWith(i + "-")) delete gdEdit[key] });
     Object.keys(gdSel).forEach(key => { if (key.startsWith(i + "-")) delete gdSel[key] });
   });
-  if (which === "all") g.cur = 0;
+  if (which !== "cur") { g.cur = 0; delete g.audCur; delete g.show }
+  let ruleNg = 0;
+  if (which === "day") {
+    /* 指定ルールと締め切りも元に戻す（サーバーに保存した各チームのルールも消す） */
+    const teams = Object.keys(g.rules || {});
+    g.rules = {}; g.ruleClosed = false;
+    if (canSync()) for (const t of teams) { try { await syncPost({ action: "rule_op", team: t, rule: "" }) } catch (e) { ruleNg++ } }
+    if (typeof gdInfoSent !== "undefined") gdInfoSent = "";
+  }
   gdSent = undefined; gdResetArm = null;
   save(); render();
+  if (ruleNg) alertBox(`指定ルールのうち${ruleNg}チーム分はサーバーから消せませんでした。もう一度リセットするか、メニューの「指定ルール」で未定に戻してください。`);
   if (!writes.length) return;
   if (!canSync()) { alertBox(REH ? "リハーサル中なので、シートのカウントはそのままです。" : "ツールの記録をリセットしました。スプレッドシートとつながっていないため、シートのカウントは手で消してください。"); return }
   let ng = 0;
