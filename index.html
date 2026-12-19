@@ -705,6 +705,8 @@
   .lv-games .gs { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .lv-games .tbd { color: var(--fg-3); font-weight: 600 }
   .lv-games .res { font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 999px } .lv-games .res.win { background: var(--accent); color: var(--accent-ink) } .lv-games .res.lose { background: var(--line); color: var(--fg-2) }
   .lv-opp .h { margin: 0 0 4px; font-size: 12px; font-weight: 800; color: var(--fg-3) }
+  .lv-opp .orl { color: var(--fg) } .lv-opp .orl b { color: var(--accent); font-size: 14px }
+  .gd-mnote .gd-act { margin-top: 8px; align-items: center } .gd-live { font-weight: 800; color: var(--accent) }
   .lv-opp ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px }
   .lv-opp li { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; min-width: 0 }
   .lv-opp li b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .lv-opp li b small { font-size: 9px; margin-left: 4px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--accent-ink) }
@@ -2833,7 +2835,7 @@ function lvRender() {
     const inf = L.info || {}, nx = (inf.sched || []).find(x => x.st !== "終了");
     if (!inf.closed && !inf.rule) { kind = "open"; title = "第3試合の指定ルールを決めてください"; text = "チームで話し合って、下から1つ選んでください。1日を通してこのルールを使います。最初の試合が始まるまでは変更できます。" }
     else if (!inf.closed) { kind = "open"; title = `指定ルール：${inf.rule}`; text = "最初の試合が始まるまで（運営が締め切るまで）は変更できます。" }
-    else if (nx) { const nl = nx.slot ? `第${nx.slot}試合` : `第${nx.no}戦`; title = nx.st ? `${nl} ${nx.a} vs ${nx.b} ・ ${nx.st}` : `次の対戦：${nl} ${nx.a} vs ${nx.b}`; text = `部屋：${nx.room}。${nx.room === "配信卓" ? "ステージを選ぶ番になると、この画面に表示されます。" : "ステージ・ルールは部屋のチャットで決めてください。"}この画面は開いたままで大丈夫です。` }
+    else if (nx) { const nl = nx.slot ? `第${nx.slot}試合` : `第${nx.no}戦`; title = nx.st ? `${nl} ${nx.a} vs ${nx.b} ・ ${nx.st}` : `次の対戦：${nl} ${nx.a} vs ${nx.b}`; text = `部屋：${nx.room}。${nx.room === "配信卓" ? "ステージを選ぶ番になると、この画面に表示されます。" : `ステージ・ルールは部屋のチャットで決めてください。${(() => { const op = nx.a === (L.st && L.st.team && L.st.team.name) ? nx.b : nx.a, orr = (inf.oppRules || {})[op]; return inf.rule && orr ? `第3試合は、自チームの指定ルール（${inf.rule}）と相手の指定ルール（${orr}）からサイコロで決めます。` : "" })()}`}この画面は開いたままで大丈夫です。` }
     else if ((inf.sched || []).length) { title = "すべての対戦が終わりました"; text = "おつかれさまでした。" }
     else { title = "ドラフトおつかれさまでした"; text = "このURLは試合日も使います。試合日はここでルール決めや配信卓でのステージ選択をします。" }
   }
@@ -2927,7 +2929,8 @@ function lvSchedItem(x, inf, me) {
     const res = y.w ? (y.w === me ? '<span class="res win">勝ち</span>' : '<span class="res lose">負け</span>') : "";
     return `<li><span class="gno">第${k + 1}試合</span><b class="gr">${esc(y.r || "—")}</b><span class="gs">${y.s ? esc(y.s) : '<span class="tbd">ステージ未定</span>'}</span>${res}</li>`;
   }).join("");
-  const opp = mem.length ? `<div class="lv-opp"><p class="h">相手：${esc(op)}</p><ul>${mem.map((p, i) => `<li><b>${esc(p.n)}${i === 0 ? "<small>L</small>" : ""}</b><span class="w">${(p.w || []).map(n => { const w = weaponOf(n); return w.known ? `<img src="${w.img}" alt="${esc(n)}" title="${esc(n)}" width="30" height="30">` : `<i>${esc(n)}</i>` }).join("")}</span></li>`).join("")}</ul></div>` : "";
+  const orule = (inf.oppRules || {})[op];
+  const opp = mem.length || orule ? `<div class="lv-opp"><p class="h">相手：${esc(op)}${orule ? `　<span class="orl">指定ルール：<b>${esc(orule)}</b></span>` : ""}</p><ul>${mem.map((p, i) => `<li><b>${esc(p.n)}${i === 0 ? "<small>L</small>" : ""}</b><span class="w">${(p.w || []).map(n => { const w = weaponOf(n); return w.known ? `<img src="${w.img}" alt="${esc(n)}" title="${esc(n)}" width="30" height="30">` : `<i>${esc(n)}</i>` }).join("")}</span></li>`).join("")}</ul></div>` : "";
   return `<li class="${x.st === "終了" ? "done" : ""} ${inf.now === x.no ? "now" : ""}">
     <div class="lv-sh"><b>${x.slot ? `第${x.slot}試合` : `第${x.no}戦`}</b><span>vs ${esc(op)}</span><em>${esc(x.room)}</em><small>${esc(inf.now === x.no && x.st !== "終了" ? "配信中" : x.st)}</small></div>
     ${games ? `<ul class="lv-games">${games}</ul>` : ""}${opp}</li>`;
@@ -3007,7 +3010,7 @@ function lvDemoSetup() {
     if (p.action === "rule_set") { demo.rule = p.rule; return { ok: true, rule: p.rule } }
     if (p.action === "mpick_do") { demo.choice = { stage: p.stage }; return { ok: true } }
     if (!ended()) return { ok: true, pick: null };
-    const info = { closed: demo.state !== "rule", rule: demo.state === "rule" ? demo.rule : demo.rule || "ヤグラ", now: demo.state === "stage" ? 1 : null, sched: sched(), teams: oppTeams() };
+    const info = { closed: demo.state !== "rule", rule: demo.state === "rule" ? demo.rule : demo.rule || "ヤグラ", now: demo.state === "stage" ? 1 : null, sched: sched(), teams: oppTeams(), oppRules: demo.state === "rule" ? {} : { "チームB": "ホコ", "チームC": "アサリ", "チームD": "エリア" } };
     const pick = demo.state === "stage" ? { rid: "demo-stage", mine: true, label: "サンプルチーム vs チームB　第2試合（アサリ）", options: stages, choice: demo.choice } : null;
     return { ok: true, pick, info };
   };
@@ -3425,7 +3428,7 @@ function gdRuleClosed() { const g = S.gd; return !!(g && (g.ruleClosed || g.m.so
 /* 観客画面に出す対戦：配信卓で最後に開いた対戦 */
 function gdAudIdx() { const g = S.gd; if (g.audCur != null && g.m[g.audCur]) return g.audCur; const i = g.m.findIndex(x => !gdManual(x) && !gdDone(x)); return i < 0 ? g.cur : i }
 function gdSetCur(i) { const g = S.gd; g.cur = i; if (g.m[i] && !gdManual(g.m[i])) g.audCur = i }
-function gdStarted(m) { return m.g.some(x => x.stage || x.done) || !!(m.roul && m.roul.at) }
+function gdStarted(m) { return !!m.live || m.g.some(x => x.stage || x.done) || !!(m.roul && m.roul.at) }
 function gdData() {
   if (!S.gd) S.gd = { cur: 0, rules: {}, m: [], pool: [] };
   const g = S.gd;
@@ -3532,7 +3535,7 @@ let gdInfoSent = "", gdRuleTick = 0;
 function gdInfo() {
   const g = S.gd;
   return { closed: gdRuleClosed(), now: g.m[gdAudIdx()] && !gdManual(g.m[gdAudIdx()]) ? gdAudIdx() + 1 : null,
-    sched: g.m.map((m, i) => ({ no: i + 1, slot: m.slot || 0, a: m.a, b: m.b, room: gdRoom(m), st: gdDone(m) ? "終了" : gdStarted(m) ? `進行中（${m.g.filter(y => y.done).length}/3）` : "",
+    sched: g.m.map((m, i) => ({ no: i + 1, slot: m.slot || 0, a: m.a, b: m.b, room: gdRoom(m), st: gdDone(m) ? "終了" : gdStarted(m) ? (gdManual(m) ? `${gdRoom(m)}で対戦中（${m.g.filter(y => y.done).length}/3）` : `進行中（${m.g.filter(y => y.done).length}/3）`) : "",
       /* 各試合：ルール・ステージ（演出中は伏せる）・勝ったチーム（カウントは送らない） */
       g: m.g.map((x, k) => ({ r: gdRule(m, k), s: x.stage && !(k === 0 && x.spin && Date.now() - x.spin.at < GD_SLOT_MS) && !gdRevealing(x) ? x.stage : "", w: x.done ? gdSide(m, x.win) : "" })) })),
     teams: Object.fromEntries(gdTeams().map(t => [t.name, t.members.filter(Boolean).map(p => ({ n: p.name, w: p.weapons || [] }))])) };
@@ -3584,7 +3587,7 @@ async function gdReset(which) {
   idx.forEach(i => {
     const m = g.m[i];
     m.g.forEach((x, k) => { if (x.done || x.ca != null || x.cb != null) writes.push({ a: m.a, b: m.b, game: k + 1 }) });
-    m.g = [{}, {}, {}]; delete m.roul; m.rr = {};
+    m.g = [{}, {}, {}]; delete m.roul; m.rr = {}; delete m.live;
     Object.keys(gdEdit).forEach(key => { if (key.startsWith(i + "-")) delete gdEdit[key] });
     Object.keys(gdSel).forEach(key => { if (key.startsWith(i + "-")) delete gdSel[key] });
   });
@@ -3739,7 +3742,10 @@ function renderGame() {
     <div class="gd-act"><button class="more sm" id="gdPoolRe">投票結果から取り直す</button></div></details>`;
   const ni = gdNextIdx(), nm = g.m[ni];
   const next = !AUD && fin && nm ? `<div class="gd-act"><button class="more primary" id="gdNext">次の対戦へ（第${ni + 1}戦 ${esc(nm.a)} vs ${esc(nm.b)}・${esc(gdRoom(nm))}）</button></div>` : "";
-  const manualNote = !AUD && gdManual(m) ? `<p class="note gd-mnote"><b>${esc(gdRoom(m))}</b>の対戦です。観客画面には配信卓の対戦（第${gdAudIdx() + 1}戦）が出たままです。</p>` : "";
+  const anyIn = m.g.some(x => x.stage || x.done) || !!m.roul;
+  const manualNote = !AUD && gdManual(m) ? `<div class="note gd-mnote"><p><b>${esc(gdRoom(m))}</b>の対戦です。観客画面には配信卓の対戦（第${gdAudIdx() + 1}戦）が出たままです。</p>
+    <div class="gd-act">${gdDone(m) ? '<span class="hint">この対戦は終わっています</span>' : m.live || anyIn ? `<span class="gd-live">リーダー画面に「${esc(gdRoom(m))}で対戦中」と出ています</span>${m.live && !anyIn ? '<button class="more sm" id="gdLiveOff">開始を取り消す</button>' : ""}`
+      : `<button class="more sm primary" id="gdLiveOn">この対戦を開始する</button><span class="hint">部屋で対戦が始まったら押してください。リーダー画面に「${esc(gdRoom(m))}で対戦中」と出ます。</span>`}</div></div>` : "";
   const html = `${AUD ? "" : gdShowBarHTML() + gdDrawerHTML(pool)}${list}${manualNote}<div data-gdview="match">${AUD ? "" : head}<section class="gd-games">${[0, 1, 2].map(k => gdCardHTML(m, k)).join("")}</section>${AUD ? head : ""}</div>${next}`;
   /* 中身が変わらないときは描き直さない（画像のちらつき防止） */
   if (html === gdLastHTML && $("app").querySelector(".gd-games")) return;
@@ -3904,6 +3910,8 @@ function gdBind() {
   document.querySelectorAll("[data-gdrman]").forEach(b => b.onclick = () => gdRuleManual(b.dataset.gdrman));
   if ($("gdSpin")) $("gdSpin").onclick = gdSpinStage;
   if ($("gdRoul")) $("gdRoul").onclick = gdRoulette;
+  if ($("gdLiveOn")) $("gdLiveOn").onclick = () => { g.m[g.cur].live = Date.now(); save(); render() };
+  if ($("gdLiveOff")) $("gdLiveOff").onclick = () => { delete g.m[g.cur].live; save(); render() };
   if ($("gdNext")) $("gdNext").onclick = () => { const ni = gdNextIdx(); if (ni >= 0) gdSetCur(ni); save(); render(); window.scrollTo({ top: 0 }) };
   if ($("gdPoolRe")) $("gdPoolRe").onclick = () => { const p = gdPoolFromVote(); if (p.length) { g.pool = p; save(); render() } };
   document.querySelectorAll("[data-gdpick]").forEach(b => b.onclick = () => { gdSel[g.cur + "-" + b.dataset.gdk] = b.dataset.gdpick; render() });
